@@ -24,7 +24,7 @@ namespace PlaylistManager.UI
 
         public void Initialize()
         {
-            refreshButton = new MenuButton("Refresh Playlists", "Refresh Songs & Playlists", RefreshButtonPressed);
+            refreshButton = new MenuButton("刷新歌单", "刷新歌曲与歌单", RefreshButtonPressed);
             _menuButtons.RegisterButton(refreshButton);
             Loader.SongsLoadedEvent += SongsLoaded;
         }
@@ -33,7 +33,7 @@ namespace PlaylistManager.UI
         {
             PlaylistLibUtils.playlistManager.RefreshPlaylists(true);
             var numPlaylists = PlaylistLibUtils.playlistManager.GetPlaylistCount(true);
-            _progressBar.AppendText($"\n{numPlaylists} playlists loaded");
+            _progressBar.AppendText($"\n已加载 {numPlaylists} 个歌单");
         }
 
         public void Dispose()

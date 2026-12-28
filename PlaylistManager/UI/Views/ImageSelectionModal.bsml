@@ -5,6 +5,6 @@
 			<list id='list' cell-size='18' preferred-width='18' preferred-height='54' visible-cells='3' select-cell='select-cell' list-style='Box' align-to-center='false' show-scrollbar='true' stick-scrolling='true' active="~is-not-loading" />
 		</vertical>
 		<button text='^' click-event='close-modal' anchor-pos-x ='29.5' anchor-pos-y='-3.5' />
-		<button text='❓' anchor-pos-x ='20.5' anchor-pos-y='-3.5' hover-hint='Images can be added to the Playlists\CoverImages folder and they will appear here.' />
+		<button text='❓' anchor-pos-x ='20.5' anchor-pos-y='-3.5' hover-hint='将图片放入 Playlists\CoverImages 文件夹后，会显示在这里。' />
 	</modal>
 </bg>

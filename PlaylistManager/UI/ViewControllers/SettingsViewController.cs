@@ -93,7 +93,7 @@ namespace PlaylistManager.UI
         [UIAction("sync-formatter")]
         private string PositionFormatter(int index)
         {
-            return ((PluginConfig.SyncOptions)index).ToString();
+            return ((PluginConfig.SyncOptions)index) switch { PluginConfig.SyncOptions.Off => "从不", PluginConfig.SyncOptions.On => "始终", PluginConfig.SyncOptions.Ask => "询问", _ => "询问" };
         }
 
         #region Default Playlist Settings

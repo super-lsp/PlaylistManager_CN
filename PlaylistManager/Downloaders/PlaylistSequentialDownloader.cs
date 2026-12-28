@@ -189,7 +189,7 @@ namespace PlaylistManager.Downloaders
                     if (!shownCustomArchiveWarning)
                     {
                         shownCustomArchiveWarning = true;
-                        PendingPopup = new YesNoPopupContents("This playlist uses mirror download links. Would you like to use them?", () => SetCustomArchivePreference(true),
+                        PendingPopup = new YesNoPopupContents("此歌单使用镜像下载链接，是否使用？", () => SetCustomArchivePreference(true),
                              noButtonPressedCallback: () => SetCustomArchivePreference(false), animateParentCanvas: false);
 
                         await popupSemaphore.WaitAsync();
@@ -284,7 +284,7 @@ namespace PlaylistManager.Downloaders
                     var song = await beatSaverInstance.Beatmap(key, token);
                     if (song == null)
                     {
-                        Plugin.Log.Error($"Failed to download Song {key}. Unable to find a beatmap for that hash.");
+                        Plugin.Log.Error($"下载歌曲 {key} 失败：找不到对应哈希的谱面。");
                         return "";
                     }
                     // A key is not enough to identify a specific version. So just get the latest one.
@@ -298,7 +298,7 @@ namespace PlaylistManager.Downloaders
                 {
                     if (e is not TaskCanceledException)
                     {
-                        Plugin.Log.Error($"Failed to download Song {key}. Exception: {e}");
+                        Plugin.Log.Error($"下载歌曲 {key} 失败：{e}");
                     }
                 }
             }
@@ -314,7 +314,7 @@ namespace PlaylistManager.Downloaders
                     var song = await beatSaverInstance.BeatmapByHash(hash, token);
                     if (song == null)
                     {
-                        Plugin.Log.Error($"Failed to download Song {hash}. Unable to find a beatmap for that hash.");
+                        Plugin.Log.Error($"下载歌曲 {hash} 失败：找不到对应哈希的谱面。");
                         return;
                     }
 
@@ -340,7 +340,7 @@ namespace PlaylistManager.Downloaders
                 {
                     if (e is not TaskCanceledException)
                     {
-                        Plugin.Log.Error($"Failed to download Song {hash}. Exception: {e}");
+                        Plugin.Log.Error($"下载歌曲 {hash} 失败：{e}");
                     }
                 }
             }
@@ -447,7 +447,7 @@ namespace PlaylistManager.Downloaders
             }
             catch (Exception e)
             {
-                Plugin.Log.Error($"Unable to extract ZIP! Exception: {e}");
+                Plugin.Log.Error($"无法解压 ZIP！异常：{e}");
                 return;
             }
             zipStream.Close();
@@ -455,15 +455,15 @@ namespace PlaylistManager.Downloaders
 
         private void CreateDrivePopup()
         {
-            var popupText = "You are running out of disk space (less than 100MB), continuing the download can cause issues such as corrupt game configs" +
-                            " (as there may not be enough space to save them).";
+            var popupText = "磁盘可用空间不足（低于 100MB），继续下载可能导致游戏配置损坏等问题" +
+                            "（可能没有足够空间保存它们）。";
 
             if (PluginConfig.Instance.EasterEggs && PluginConfig.Instance.AuthorName.IndexOf("SKALX", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                popupText = "Remember the October 26th, 2021 \"JoeSaber\" incident? Wanna do it again?";
+                popupText = "还记得 2021 年 10 月 26 日的“JoeSaber”事件吗？还想再来一次？";
             }
 
-            PendingPopup = new YesNoPopupContents(popupText, yesButtonText: "Continue", noButtonText: "Abort", yesButtonPressedCallback: () =>
+            PendingPopup = new YesNoPopupContents(popupText, yesButtonText: "继续", noButtonText: "中止", yesButtonPressedCallback: () =>
             {
                 ignoredDiskWarning = true;
                 popupSemaphore.Release();

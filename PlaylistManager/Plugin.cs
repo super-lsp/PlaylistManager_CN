@@ -30,6 +30,7 @@ namespace PlaylistManager
         {
             Instance = this;
             Log = logger;
+            Util.CjkFontFallback.Init(logger);
             _metadata = metadata;
             _harmony = new Harmony(HarmonyId);
             zenjector.UseLogger(logger);

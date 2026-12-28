@@ -89,11 +89,11 @@ namespace PlaylistManager.UI
         {
             if (selectedBeatmapLevel is PlaylistLevel)
             {
-                popupModalsController.ShowYesNoModal(standardLevelDetailViewController.transform, string.Format("Are you sure you would like to remove {0} from the playlist?", selectedBeatmapLevel.songName), RemoveSong);
+                popupModalsController.ShowYesNoModal(standardLevelDetailViewController.transform, string.Format("确定要从歌单中移除 {0} 吗？", selectedBeatmapLevel.songName), RemoveSong);
             }
             else
             {
-                popupModalsController.ShowOkModal(standardLevelDetailViewController.transform, "Error: The selected song is not part of a playlist.", null);
+                popupModalsController.ShowOkModal(standardLevelDetailViewController.transform, "错误：所选歌曲不在任何歌单中。", null);
             }
         }
 
@@ -111,7 +111,7 @@ namespace PlaylistManager.UI
             }
             catch (Exception e)
             {
-                popupModalsController.ShowOkModal(standardLevelDetailViewController.transform, "An error occured while removing a song from the playlist.", null);
+                popupModalsController.ShowOkModal(standardLevelDetailViewController.transform, "从歌单移除歌曲时出错。", null);
                 Plugin.Log.Critical(string.Format("An exception was thrown while adding a song to a playlist.\nException Message: {0}", e.Message));
             }
 
@@ -121,15 +121,15 @@ namespace PlaylistManager.UI
             if ((PluginConfig.Instance.AuthorName.IndexOf("GOOBIE", StringComparison.OrdinalIgnoreCase) >= 0 || PluginConfig.Instance.AuthorName.IndexOf("ERIS", StringComparison.OrdinalIgnoreCase) >= 0 ||
                  PluginConfig.Instance.AuthorName.IndexOf("PINK", StringComparison.OrdinalIgnoreCase) >= 0 || PluginConfig.Instance.AuthorName.IndexOf("CANDL3", StringComparison.OrdinalIgnoreCase) >= 0) && PluginConfig.Instance.EasterEggs)
             {
-                levelCollectionNavigationController.SetDataForPack(selectedPlaylist.PlaylistLevelPack, true, true, $"{PluginConfig.Instance.AuthorName} Cute", false);
+                levelCollectionNavigationController.SetDataForPack(selectedPlaylist.PlaylistLevelPack, true, true, $"{PluginConfig.Instance.AuthorName} 很可爱", false);
             }
             else if (PluginConfig.Instance.AuthorName.IndexOf("JOSHABI", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                levelCollectionNavigationController.SetDataForPack(selectedPlaylist.PlaylistLevelPack, true, true, $"*Sneeze*", false);
+                levelCollectionNavigationController.SetDataForPack(selectedPlaylist.PlaylistLevelPack, true, true, $"*打喷嚏*", false);
             }
             else
             {
-                levelCollectionNavigationController.SetDataForPack(selectedPlaylist.PlaylistLevelPack, true, true, "Play", false);
+                levelCollectionNavigationController.SetDataForPack(selectedPlaylist.PlaylistLevelPack, true, true, "开始", false);
             }
 
             levelCollectionNavigationController.HideDetailViewController();
@@ -161,7 +161,7 @@ namespace PlaylistManager.UI
         private string HighlightButtonText => selectedDifficultyHighlighted ? "⬛" : "⬜";
 
         [UIValue("highlight-button-hover")]
-        private string HighlightButtonHover => selectedDifficultyHighlighted ? "Unhighlight selected difficulty" : "Highlight selected difficulty";
+        private string HighlightButtonHover => selectedDifficultyHighlighted ? "取消高亮所选难度" : "高亮所选难度";
 
         #endregion
 

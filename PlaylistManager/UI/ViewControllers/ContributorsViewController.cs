@@ -29,11 +29,11 @@ namespace PlaylistManager.UI
         public void Initialize()
         {
             contributors = new List<object>();
-            contributors.Add(new Contributor("PixelBoom", "PlaylistManager (PC)", "PlaylistManager.Icons.Pixel.png", "https://www.youtube.com/channel/UCrk1WH6hCAdfrAtzv-q9hvQ",
+            contributors.Add(new Contributor("PixelBoom", "歌单管理器（PC 版）", "PlaylistManager.Icons.Pixel.png", "https://www.youtube.com/channel/UCrk1WH6hCAdfrAtzv-q9hvQ",
                 "https://www.twitch.tv/pixelboom58", "https://github.com/rithik-b", "https://ko-fi.com/pixelboom"));
-            contributors.Add(new Contributor("Metalit", "PlaylistManager (Quest)", "PlaylistManager.Icons.Metalit.png", github: "https://github.com/Metalit"));
-            contributors.Add(new Contributor("Zingabopp", "BeatSaberPlaylistsLib (PC)", "PlaylistManager.Icons.Zinga.png", github: "https://github.com/Zingabopp", kofi: "https://ko-fi.com/zingabopp"));
-            contributors.Add(new Contributor("Auros", "Major Contributor (PC)", "PlaylistManager.Icons.Auros.png", twitch: "https://www.twitch.tv/aurosvr", github: "https://github.com/Auros", kofi: "https://ko-fi.com/auros"));
+            contributors.Add(new Contributor("Metalit", "歌单管理器（Quest 版）", "PlaylistManager.Icons.Metalit.png", github: "https://github.com/Metalit"));
+            contributors.Add(new Contributor("Zingabopp", "BeatSaberPlaylistsLib（PC 版）", "PlaylistManager.Icons.Zinga.png", github: "https://github.com/Zingabopp", kofi: "https://ko-fi.com/zingabopp"));
+            contributors.Add(new Contributor("Auros", "主要贡献者（PC 版）", "PlaylistManager.Icons.Auros.png", twitch: "https://www.twitch.tv/aurosvr", github: "https://github.com/Auros", kofi: "https://ko-fi.com/auros"));
 
             foreach (var contributor in contributors.OfType<Contributor>())
             {
@@ -59,7 +59,7 @@ namespace PlaylistManager.UI
 
         private void URLRequested(string url)
         {
-            popupModalsController.ShowYesNoModal(transform, $"Would you like to open\n{url}", () =>
+            popupModalsController.ShowYesNoModal(transform, $"是否打开\n{url}", () =>
             {
                 Application.OpenURL(url);
             });

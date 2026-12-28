@@ -9,7 +9,7 @@ namespace PlaylistManager.Configuration
     internal class PluginConfig
     {
         public static PluginConfig Instance { get; set; }
-        public virtual string AuthorName { get; set; } = nameof(PlaylistManager);
+        public virtual string AuthorName { get; set; } = "歌单管理员";
         public virtual bool AutomaticAuthorName { get; set; } = true;
         public virtual bool DefaultImageDisabled { get; set; } = false;
         public virtual bool FoldersDisabled { get; set; } = false;

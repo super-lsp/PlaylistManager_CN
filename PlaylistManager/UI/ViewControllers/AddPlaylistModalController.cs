@@ -87,8 +87,8 @@ namespace PlaylistManager.UI
             highlightCheckboxTransform.transform.localScale *= 0.5f;
 
             createModal._animateParentCanvas = false;
-            dropdownTableData.Data.Add(new CustomCellInfo("Playlist"));
-            dropdownTableData.Data.Add(new CustomCellInfo("Folder"));
+            dropdownTableData.Data.Add(new CustomCellInfo("歌单"));
+            dropdownTableData.Data.Add(new CustomCellInfo("文件夹"));
             dropdownTableData.TableView.ReloadData();
         }
 
@@ -113,7 +113,7 @@ namespace PlaylistManager.UI
 
             foreach (var playlistManager in childManagers)
             {
-                playlistTableData.Data.Add(new CustomCellInfo(Path.GetFileName(playlistManager.PlaylistPath), "Folder", folderIcon));
+                playlistTableData.Data.Add(new CustomCellInfo(Path.GetFileName(playlistManager.PlaylistPath), "文件夹", folderIcon));
             }
             foreach (var playlist in childPlaylists)
             {
@@ -149,7 +149,7 @@ namespace PlaylistManager.UI
 
         private void ShowPlaylist(IPlaylist playlist)
         {
-            var subName = string.Format("{0} songs", playlist.BeatmapLevels.Length);
+            var subName = string.Format("{0} 首歌曲", playlist.BeatmapLevels.Length);
             if (playlist.BeatmapLevels.Any(level => level.levelID == standardLevelDetailViewController.beatmapKey.levelId))
             {
                 if (!playlist.AllowDuplicates)
@@ -157,7 +157,7 @@ namespace PlaylistManager.UI
                     childPlaylists.Remove(playlist);
                     return;
                 }
-                subName += " (contains song)";
+                subName += "（已包含此歌曲）";
             }
             playlistTableData.Data.Add(new CustomCellInfo(playlist.Title, subName, playlist.SmallSprite));
         }
@@ -188,13 +188,13 @@ namespace PlaylistManager.UI
                 {
                     selectedPlaylist.RaisePlaylistChanged();
                     parentManager.StorePlaylist(selectedPlaylist);
-                    popupModalsController.ShowOkModal(modalTransform, string.Format("Song successfully added to {0}", selectedPlaylist.Title), null, animateParentCanvas: false);
+                    popupModalsController.ShowOkModal(modalTransform, string.Format("歌曲已成功添加到 {0}", selectedPlaylist.Title), null, animateParentCanvas: false);
                     // TODO: Doesn't refresh the sprite.
                     Events.RaisePlaylistSongAdded(playlistSong, selectedPlaylist);
                 }
                 catch (Exception e)
                 {
-                    popupModalsController.ShowOkModal(modalTransform, "An error occured while adding song to playlist.", null, animateParentCanvas: false);
+                    popupModalsController.ShowOkModal(modalTransform, "添加歌曲到歌单时出错。", null, animateParentCanvas: false);
                     Plugin.Log.Critical(string.Format("An exception was thrown while adding a song to a playlist.\nException Message: {0}", e.Message));
                 }
                 finally
@@ -274,14 +274,14 @@ namespace PlaylistManager.UI
 
                 if (childManagers.Contains(childManager))
                 {
-                    popupModalsController.ShowOkModal(modalTransform, "\"" + folderName + "\" already exists! Please use a different name.", null, animateParentCanvas: false);
+                    popupModalsController.ShowOkModal(modalTransform, "“" + folderName + "”已存在！请换一个名称。", null, animateParentCanvas: false);
                 }
                 else
                 {
-                    playlistTableData.Data.Insert(childManagers.Count, new CustomCellInfo(Path.GetFileName(childManager.PlaylistPath), "Folder", folderIcon));
+                    playlistTableData.Data.Insert(childManagers.Count, new CustomCellInfo(Path.GetFileName(childManager.PlaylistPath), "文件夹", folderIcon));
                     playlistTableData.TableView.ReloadDataKeepingPosition();
                     childManagers.Add(childManager);
-                    PlaylistLibUtils.playlistManager.RequestRefresh("PlaylistManager (plugin)");
+                    PlaylistLibUtils.playlistManager.RequestRefresh("歌单管理器（插件）");
                 }
             }
         }

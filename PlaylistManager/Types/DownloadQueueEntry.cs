@@ -37,7 +37,7 @@ namespace PlaylistManager.Types
         public string PlaylistName => playlist?.Title ?? "";
 
         [UIValue("playlist-subtext")]
-        public string PlaylistSubtext => (playlist?.Author ?? "") + (missingLevels != null ? $" [{completedLevels}/{missingLevels} downloaded]" : " [Download Queued]");
+        public string PlaylistSubtext => (playlist?.Author ?? "") + (missingLevels != null ? $" [{completedLevels}/{missingLevels} 已下载]" : " [已加入下载队列]");
 
         public event PropertyChangedEventHandler PropertyChanged;
 

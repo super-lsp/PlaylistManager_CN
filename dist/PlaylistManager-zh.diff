@@ -1,0 +1,1180 @@
+diff --git a/PlaylistManager/Configuration/PluginConfig.cs b/PlaylistManager/Configuration/PluginConfig.cs
+index cb35b15..4c96ba9 100644
+--- a/PlaylistManager/Configuration/PluginConfig.cs
++++ b/PlaylistManager/Configuration/PluginConfig.cs
+@@ -9,7 +9,7 @@ namespace PlaylistManager.Configuration
+     internal class PluginConfig
+     {
+         public static PluginConfig Instance { get; set; }
+-        public virtual string AuthorName { get; set; } = nameof(PlaylistManager);
++        public virtual string AuthorName { get; set; } = "歌单管理员";
+         public virtual bool AutomaticAuthorName { get; set; } = true;
+         public virtual bool DefaultImageDisabled { get; set; } = false;
+         public virtual bool FoldersDisabled { get; set; } = false;
+diff --git a/PlaylistManager/Description.md b/PlaylistManager/Description.md
+index 9e93f26..e631466 100644
+--- a/PlaylistManager/Description.md
++++ b/PlaylistManager/Description.md
+@@ -1,23 +1,8 @@
+-### Load, Create, Edit, Organize Playlists and Download their Songs in Beat Saber!
++# 歌单管理器（PlaylistManager 简体中文汉化）
+ 
+-## Features
+-- View Playlists
+-	- View songs
+-	- View metadata such as title, author, description and cover image
+-	- View suggested difficulties
+-- Edit Playlists
+-	- Add custom songs and OST songs to playlists (along with specific difficulties)
+-	- Remove songs from playlists
+-	- Edit the title, author and cover image
+-- Manage Playlists
+-	- Create playlists
+-	- Delete playlists
+-	- Create folders to store playlists in
+-	- Delete folders
+-- Download missing songs in playlists
+-- Sync some playlists with the internet (example map pools)
++在 Beat Saber 中加载、创建、编辑、整理歌单，并批量下载歌单中缺失的歌曲。支持文件夹/分类、封面图片、难度高亮、歌单同步与下载队列。
+ 
+-## Relevant Links
+-- [A guide to the features in this mod](https://github.com/rithik-b/PlaylistManager/blob/master/Guides/GettingStarted.md)
+-- [A wiki for developers to support playlist related features in their services](https://github.com/rithik-b/PlaylistManager/wiki)
+-- [Report a bug or request a feature](https://github.com/rithik-b/PlaylistManager/issues)
+\ No newline at end of file
++- 游戏内显示名：歌单管理器
++- 适配版本：Beat Saber 1.37.4+（1.40.8 实测可用）
++- 原版作者：PixelBoom · 汉化：super-lsp
++- 上游：<https://github.com/rithik-b/PlaylistManager>
+diff --git a/PlaylistManager/Downloaders/PlaylistSequentialDownloader.cs b/PlaylistManager/Downloaders/PlaylistSequentialDownloader.cs
+index 240ddd0..8ff77b6 100644
+--- a/PlaylistManager/Downloaders/PlaylistSequentialDownloader.cs
++++ b/PlaylistManager/Downloaders/PlaylistSequentialDownloader.cs
+@@ -189,7 +189,7 @@ namespace PlaylistManager.Downloaders
+                     if (!shownCustomArchiveWarning)
+                     {
+                         shownCustomArchiveWarning = true;
+-                        PendingPopup = new YesNoPopupContents("This playlist uses mirror download links. Would you like to use them?", () => SetCustomArchivePreference(true),
++                        PendingPopup = new YesNoPopupContents("此歌单使用镜像下载链接，是否使用？", () => SetCustomArchivePreference(true),
+                              noButtonPressedCallback: () => SetCustomArchivePreference(false), animateParentCanvas: false);
+ 
+                         await popupSemaphore.WaitAsync();
+@@ -284,7 +284,7 @@ namespace PlaylistManager.Downloaders
+                     var song = await beatSaverInstance.Beatmap(key, token);
+                     if (song == null)
+                     {
+-                        Plugin.Log.Error($"Failed to download Song {key}. Unable to find a beatmap for that hash.");
++                        Plugin.Log.Error($"下载歌曲 {key} 失败：找不到对应哈希的谱面。");
+                         return "";
+                     }
+                     // A key is not enough to identify a specific version. So just get the latest one.
+@@ -298,7 +298,7 @@ namespace PlaylistManager.Downloaders
+                 {
+                     if (e is not TaskCanceledException)
+                     {
+-                        Plugin.Log.Error($"Failed to download Song {key}. Exception: {e}");
++                        Plugin.Log.Error($"下载歌曲 {key} 失败：{e}");
+                     }
+                 }
+             }
+@@ -314,7 +314,7 @@ namespace PlaylistManager.Downloaders
+                     var song = await beatSaverInstance.BeatmapByHash(hash, token);
+                     if (song == null)
+                     {
+-                        Plugin.Log.Error($"Failed to download Song {hash}. Unable to find a beatmap for that hash.");
++                        Plugin.Log.Error($"下载歌曲 {hash} 失败：找不到对应哈希的谱面。");
+                         return;
+                     }
+ 
+@@ -340,7 +340,7 @@ namespace PlaylistManager.Downloaders
+                 {
+                     if (e is not TaskCanceledException)
+                     {
+-                        Plugin.Log.Error($"Failed to download Song {hash}. Exception: {e}");
++                        Plugin.Log.Error($"下载歌曲 {hash} 失败：{e}");
+                     }
+                 }
+             }
+@@ -447,7 +447,7 @@ namespace PlaylistManager.Downloaders
+             }
+             catch (Exception e)
+             {
+-                Plugin.Log.Error($"Unable to extract ZIP! Exception: {e}");
++                Plugin.Log.Error($"无法解压 ZIP！异常：{e}");
+                 return;
+             }
+             zipStream.Close();
+@@ -455,15 +455,15 @@ namespace PlaylistManager.Downloaders
+ 
+         private void CreateDrivePopup()
+         {
+-            var popupText = "You are running out of disk space (less than 100MB), continuing the download can cause issues such as corrupt game configs" +
+-                            " (as there may not be enough space to save them).";
++            var popupText = "磁盘可用空间不足（低于 100MB），继续下载可能导致游戏配置损坏等问题" +
++                            "（可能没有足够空间保存它们）。";
+ 
+             if (PluginConfig.Instance.EasterEggs && PluginConfig.Instance.AuthorName.IndexOf("SKALX", StringComparison.OrdinalIgnoreCase) >= 0)
+             {
+-                popupText = "Remember the October 26th, 2021 \"JoeSaber\" incident? Wanna do it again?";
++                popupText = "还记得 2021 年 10 月 26 日的“JoeSaber”事件吗？还想再来一次？";
+             }
+ 
+-            PendingPopup = new YesNoPopupContents(popupText, yesButtonText: "Continue", noButtonText: "Abort", yesButtonPressedCallback: () =>
++            PendingPopup = new YesNoPopupContents(popupText, yesButtonText: "继续", noButtonText: "中止", yesButtonPressedCallback: () =>
+             {
+                 ignoredDiskWarning = true;
+                 popupSemaphore.Release();
+diff --git a/PlaylistManager/Managers/PlaylistDataManager.cs b/PlaylistManager/Managers/PlaylistDataManager.cs
+index 5b839fa..61f99ed 100644
+--- a/PlaylistManager/Managers/PlaylistDataManager.cs
++++ b/PlaylistManager/Managers/PlaylistDataManager.cs
+@@ -42,7 +42,7 @@ namespace PlaylistManager
+             this.levelCollectionsTableUpdaters = levelCollectionsTableUpdaters;
+             this.beatmapLevelUpdaters = beatmapLevelUpdaters;
+ 
+-            emptyBeatmapLevelPack = new BeatmapLevelPack(CustomLevelLoader.kCustomLevelPackPrefixId + CustomLevelPathHelper.kCustomLevelsDirectoryName, "Custom Levels", "Custom Levels", BeatSaberMarkupLanguage.Utilities.ImageResources.BlankSprite, BeatSaberMarkupLanguage.Utilities.ImageResources.BlankSprite, PackBuyOption.Default, Array.Empty<BeatmapLevel>(), PlayerSensitivityFlag.Safe);
++            emptyBeatmapLevelPack = new BeatmapLevelPack(CustomLevelLoader.kCustomLevelPackPrefixId + CustomLevelPathHelper.kCustomLevelsDirectoryName, "自定义歌曲", "自定义歌曲", BeatSaberMarkupLanguage.Utilities.ImageResources.BlankSprite, BeatSaberMarkupLanguage.Utilities.ImageResources.BlankSprite, PackBuyOption.Default, Array.Empty<BeatmapLevel>(), PlayerSensitivityFlag.Safe);
+         }
+ 
+         public void Initialize()
+diff --git a/PlaylistManager/PlaylistManager.csproj b/PlaylistManager/PlaylistManager.csproj
+index 789963f..e11f39d 100644
+--- a/PlaylistManager/PlaylistManager.csproj
++++ b/PlaylistManager/PlaylistManager.csproj
+@@ -2,6 +2,7 @@
+ 
+     <PropertyGroup>
+         <TargetFramework>net48</TargetFramework>
++    <NoWarn>$(NoWarn);CS0619</NoWarn>
+         <OutputType>Library</OutputType>
+         <LangVersion>9</LangVersion>
+         <Nullable>disable</Nullable>
+diff --git a/PlaylistManager/Plugin.cs b/PlaylistManager/Plugin.cs
+index 49c6a46..002f10f 100644
+--- a/PlaylistManager/Plugin.cs
++++ b/PlaylistManager/Plugin.cs
+@@ -30,6 +30,7 @@ namespace PlaylistManager
+         {
+             Instance = this;
+             Log = logger;
++            Util.CjkFontFallback.Init(logger);
+             _metadata = metadata;
+             _harmony = new Harmony(HarmonyId);
+             zenjector.UseLogger(logger);
+diff --git a/PlaylistManager/Types/DownloadQueueEntry.cs b/PlaylistManager/Types/DownloadQueueEntry.cs
+index c89c415..7ce6976 100644
+--- a/PlaylistManager/Types/DownloadQueueEntry.cs
++++ b/PlaylistManager/Types/DownloadQueueEntry.cs
+@@ -37,7 +37,7 @@ namespace PlaylistManager.Types
+         public string PlaylistName => playlist?.Title ?? "";
+ 
+         [UIValue("playlist-subtext")]
+-        public string PlaylistSubtext => (playlist?.Author ?? "") + (missingLevels != null ? $" [{completedLevels}/{missingLevels} downloaded]" : " [Download Queued]");
++        public string PlaylistSubtext => (playlist?.Author ?? "") + (missingLevels != null ? $" [{completedLevels}/{missingLevels} 已下载]" : " [已加入下载队列]");
+ 
+         public event PropertyChangedEventHandler PropertyChanged;
+ 
+diff --git a/PlaylistManager/Types/PopupContents.cs b/PlaylistManager/Types/PopupContents.cs
+index 81306ab..78b8c7e 100644
+--- a/PlaylistManager/Types/PopupContents.cs
++++ b/PlaylistManager/Types/PopupContents.cs
+@@ -24,7 +24,7 @@ namespace PlaylistManager.Types
+         public readonly string noButtonText;
+         public readonly string checkboxText;
+ 
+-        public YesNoPopupContents(string message, Action yesButtonPressedCallback, string yesButtonText = "Yes", string noButtonText = "No",
++        public YesNoPopupContents(string message, Action yesButtonPressedCallback, string yesButtonText = "是", string noButtonText = "否",
+             Action noButtonPressedCallback = null, bool animateParentCanvas = true, string checkboxText = "") : base(message, animateParentCanvas)
+         {
+             this.yesButtonPressedCallback = yesButtonPressedCallback;
+@@ -40,7 +40,7 @@ namespace PlaylistManager.Types
+         public readonly Action buttonPressedCallback;
+         public readonly string okButtonText;
+ 
+-        public OkPopupContents(string message, Action buttonPressedCallback, string okButtonText = "Ok", bool animateParentCanvas = true)
++        public OkPopupContents(string message, Action buttonPressedCallback, string okButtonText = "确定", bool animateParentCanvas = true)
+             : base(message, animateParentCanvas)
+         {
+             this.buttonPressedCallback = buttonPressedCallback;
+diff --git a/PlaylistManager/UI/RefreshButtonUI.cs b/PlaylistManager/UI/RefreshButtonUI.cs
+index 9053463..eef43a8 100644
+--- a/PlaylistManager/UI/RefreshButtonUI.cs
++++ b/PlaylistManager/UI/RefreshButtonUI.cs
+@@ -24,7 +24,7 @@ namespace PlaylistManager.UI
+ 
+         public void Initialize()
+         {
+-            refreshButton = new MenuButton("Refresh Playlists", "Refresh Songs & Playlists", RefreshButtonPressed);
++            refreshButton = new MenuButton("刷新歌单", "刷新歌曲与歌单", RefreshButtonPressed);
+             _menuButtons.RegisterButton(refreshButton);
+             Loader.SongsLoadedEvent += SongsLoaded;
+         }
+@@ -33,7 +33,7 @@ namespace PlaylistManager.UI
+         {
+             PlaylistLibUtils.playlistManager.RefreshPlaylists(true);
+             var numPlaylists = PlaylistLibUtils.playlistManager.GetPlaylistCount(true);
+-            _progressBar.AppendText($"\n{numPlaylists} playlists loaded");
++            _progressBar.AppendText($"\n已加载 {numPlaylists} 个歌单");
+         }
+ 
+         public void Dispose()
+diff --git a/PlaylistManager/UI/ViewControllers/AddPlaylistModalController.cs b/PlaylistManager/UI/ViewControllers/AddPlaylistModalController.cs
+index c396184..7551e95 100644
+--- a/PlaylistManager/UI/ViewControllers/AddPlaylistModalController.cs
++++ b/PlaylistManager/UI/ViewControllers/AddPlaylistModalController.cs
+@@ -87,8 +87,8 @@ namespace PlaylistManager.UI
+             highlightCheckboxTransform.transform.localScale *= 0.5f;
+ 
+             createModal._animateParentCanvas = false;
+-            dropdownTableData.Data.Add(new CustomCellInfo("Playlist"));
+-            dropdownTableData.Data.Add(new CustomCellInfo("Folder"));
++            dropdownTableData.Data.Add(new CustomCellInfo("歌单"));
++            dropdownTableData.Data.Add(new CustomCellInfo("文件夹"));
+             dropdownTableData.TableView.ReloadData();
+         }
+ 
+@@ -113,7 +113,7 @@ namespace PlaylistManager.UI
+ 
+             foreach (var playlistManager in childManagers)
+             {
+-                playlistTableData.Data.Add(new CustomCellInfo(Path.GetFileName(playlistManager.PlaylistPath), "Folder", folderIcon));
++                playlistTableData.Data.Add(new CustomCellInfo(Path.GetFileName(playlistManager.PlaylistPath), "文件夹", folderIcon));
+             }
+             foreach (var playlist in childPlaylists)
+             {
+@@ -149,7 +149,7 @@ namespace PlaylistManager.UI
+ 
+         private void ShowPlaylist(IPlaylist playlist)
+         {
+-            var subName = string.Format("{0} songs", playlist.BeatmapLevels.Length);
++            var subName = string.Format("{0} 首歌曲", playlist.BeatmapLevels.Length);
+             if (playlist.BeatmapLevels.Any(level => level.levelID == standardLevelDetailViewController.beatmapKey.levelId))
+             {
+                 if (!playlist.AllowDuplicates)
+@@ -157,7 +157,7 @@ namespace PlaylistManager.UI
+                     childPlaylists.Remove(playlist);
+                     return;
+                 }
+-                subName += " (contains song)";
++                subName += "（已包含此歌曲）";
+             }
+             playlistTableData.Data.Add(new CustomCellInfo(playlist.Title, subName, playlist.SmallSprite));
+         }
+@@ -188,13 +188,13 @@ namespace PlaylistManager.UI
+                 {
+                     selectedPlaylist.RaisePlaylistChanged();
+                     parentManager.StorePlaylist(selectedPlaylist);
+-                    popupModalsController.ShowOkModal(modalTransform, string.Format("Song successfully added to {0}", selectedPlaylist.Title), null, animateParentCanvas: false);
++                    popupModalsController.ShowOkModal(modalTransform, string.Format("歌曲已成功添加到 {0}", selectedPlaylist.Title), null, animateParentCanvas: false);
+                     // TODO: Doesn't refresh the sprite.
+                     Events.RaisePlaylistSongAdded(playlistSong, selectedPlaylist);
+                 }
+                 catch (Exception e)
+                 {
+-                    popupModalsController.ShowOkModal(modalTransform, "An error occured while adding song to playlist.", null, animateParentCanvas: false);
++                    popupModalsController.ShowOkModal(modalTransform, "添加歌曲到歌单时出错。", null, animateParentCanvas: false);
+                     Plugin.Log.Critical(string.Format("An exception was thrown while adding a song to a playlist.\nException Message: {0}", e.Message));
+                 }
+                 finally
+@@ -274,14 +274,14 @@ namespace PlaylistManager.UI
+ 
+                 if (childManagers.Contains(childManager))
+                 {
+-                    popupModalsController.ShowOkModal(modalTransform, "\"" + folderName + "\" already exists! Please use a different name.", null, animateParentCanvas: false);
++                    popupModalsController.ShowOkModal(modalTransform, "“" + folderName + "”已存在！请换一个名称。", null, animateParentCanvas: false);
+                 }
+                 else
+                 {
+-                    playlistTableData.Data.Insert(childManagers.Count, new CustomCellInfo(Path.GetFileName(childManager.PlaylistPath), "Folder", folderIcon));
++                    playlistTableData.Data.Insert(childManagers.Count, new CustomCellInfo(Path.GetFileName(childManager.PlaylistPath), "文件夹", folderIcon));
+                     playlistTableData.TableView.ReloadDataKeepingPosition();
+                     childManagers.Add(childManager);
+-                    PlaylistLibUtils.playlistManager.RequestRefresh("PlaylistManager (plugin)");
++                    PlaylistLibUtils.playlistManager.RequestRefresh("歌单管理器（插件）");
+                 }
+             }
+         }
+diff --git a/PlaylistManager/UI/ViewControllers/ContributorsViewController.cs b/PlaylistManager/UI/ViewControllers/ContributorsViewController.cs
+index 7a05c88..45588b0 100644
+--- a/PlaylistManager/UI/ViewControllers/ContributorsViewController.cs
++++ b/PlaylistManager/UI/ViewControllers/ContributorsViewController.cs
+@@ -29,11 +29,11 @@ namespace PlaylistManager.UI
+         public void Initialize()
+         {
+             contributors = new List<object>();
+-            contributors.Add(new Contributor("PixelBoom", "PlaylistManager (PC)", "PlaylistManager.Icons.Pixel.png", "https://www.youtube.com/channel/UCrk1WH6hCAdfrAtzv-q9hvQ",
++            contributors.Add(new Contributor("PixelBoom", "歌单管理器（PC 版）", "PlaylistManager.Icons.Pixel.png", "https://www.youtube.com/channel/UCrk1WH6hCAdfrAtzv-q9hvQ",
+                 "https://www.twitch.tv/pixelboom58", "https://github.com/rithik-b", "https://ko-fi.com/pixelboom"));
+-            contributors.Add(new Contributor("Metalit", "PlaylistManager (Quest)", "PlaylistManager.Icons.Metalit.png", github: "https://github.com/Metalit"));
+-            contributors.Add(new Contributor("Zingabopp", "BeatSaberPlaylistsLib (PC)", "PlaylistManager.Icons.Zinga.png", github: "https://github.com/Zingabopp", kofi: "https://ko-fi.com/zingabopp"));
+-            contributors.Add(new Contributor("Auros", "Major Contributor (PC)", "PlaylistManager.Icons.Auros.png", twitch: "https://www.twitch.tv/aurosvr", github: "https://github.com/Auros", kofi: "https://ko-fi.com/auros"));
++            contributors.Add(new Contributor("Metalit", "歌单管理器（Quest 版）", "PlaylistManager.Icons.Metalit.png", github: "https://github.com/Metalit"));
++            contributors.Add(new Contributor("Zingabopp", "BeatSaberPlaylistsLib（PC 版）", "PlaylistManager.Icons.Zinga.png", github: "https://github.com/Zingabopp", kofi: "https://ko-fi.com/zingabopp"));
++            contributors.Add(new Contributor("Auros", "主要贡献者（PC 版）", "PlaylistManager.Icons.Auros.png", twitch: "https://www.twitch.tv/aurosvr", github: "https://github.com/Auros", kofi: "https://ko-fi.com/auros"));
+ 
+             foreach (var contributor in contributors.OfType<Contributor>())
+             {
+@@ -59,7 +59,7 @@ namespace PlaylistManager.UI
+ 
+         private void URLRequested(string url)
+         {
+-            popupModalsController.ShowYesNoModal(transform, $"Would you like to open\n{url}", () =>
++            popupModalsController.ShowYesNoModal(transform, $"是否打开\n{url}", () =>
+             {
+                 Application.OpenURL(url);
+             });
+diff --git a/PlaylistManager/UI/ViewControllers/FoldersViewController.cs b/PlaylistManager/UI/ViewControllers/FoldersViewController.cs
+index cb5be62..0e5737a 100644
+--- a/PlaylistManager/UI/ViewControllers/FoldersViewController.cs
++++ b/PlaylistManager/UI/ViewControllers/FoldersViewController.cs
+@@ -150,16 +150,16 @@ namespace PlaylistManager.UI
+ 
+             if (currentParentManager == null)
+             {
+-                var customCellInfo = new CustomListTableData.CustomCellInfo("","Level Packs", levelPacksSprite);
++                var customCellInfo = new CustomListTableData.CustomCellInfo("","官方曲包", levelPacksSprite);
+                 tableCells.Add(customCellInfo);
+ 
+-                customCellInfo = new CustomListTableData.CustomCellInfo("","Custom Songs", customPacksSprite);
++                customCellInfo = new CustomListTableData.CustomCellInfo("","自定义歌曲", customPacksSprite);
+                 tableCells.Add(customCellInfo);
+ 
+-                customCellInfo = new CustomListTableData.CustomCellInfo("","Playlists", playlistsSprite);
++                customCellInfo = new CustomListTableData.CustomCellInfo("","歌单", playlistsSprite);
+                 tableCells.Add(customCellInfo);
+ 
+-                customCellInfo = new CustomListTableData.CustomCellInfo("","Folders", foldersSprite);
++                customCellInfo = new CustomListTableData.CustomCellInfo("","文件夹", foldersSprite);
+                 tableCells.Add(customCellInfo);
+ 
+                 backTransform.gameObject.SetActive(false);
+@@ -310,7 +310,7 @@ namespace PlaylistManager.UI
+ 
+                 if (currentManagers.Contains(childManager))
+                 {
+-                    popupModalsController.ShowOkModal(levelSelectionNavigationController.transform, "\"" + folderName + "\" already exists! Please use a different name.", null);
++                    popupModalsController.ShowOkModal(levelSelectionNavigationController.transform, "“" + folderName + "”已存在！请换一个名称。", null);
+                 }
+                 else
+                 {
+@@ -358,7 +358,7 @@ namespace PlaylistManager.UI
+         [UIAction("delete-folder")]
+         private void DeleteButtonClicked()
+         {
+-            popupModalsController.ShowYesNoModal(levelSelectionNavigationController.transform, string.Format("Are you sure you want to delete {0} along with all playlists and subfolders?", Path.GetFileName(CurrentParentManager.PlaylistPath)), DeleteConfirm);
++            popupModalsController.ShowYesNoModal(levelSelectionNavigationController.transform, string.Format("确定要删除 {0} 以及其中的所有歌单和子文件夹吗？", Path.GetFileName(CurrentParentManager.PlaylistPath)), DeleteConfirm);
+         }
+ 
+         private void DeleteConfirm()
+diff --git a/PlaylistManager/UI/ViewControllers/ImageSelectionModalController.cs b/PlaylistManager/UI/ViewControllers/ImageSelectionModalController.cs
+index 5977e2e..5abfb9f 100644
+--- a/PlaylistManager/UI/ViewControllers/ImageSelectionModalController.cs
++++ b/PlaylistManager/UI/ViewControllers/ImageSelectionModalController.cs
+@@ -120,10 +120,10 @@ namespace PlaylistManager.UI
+             IsLoading = true;
+ 
+             // Add clear image
+-            customListTableData.Data.Add(new CustomCellInfo("Clear Icon", "Clear", await PlaylistLibUtils.GeneratePlaylistIcon(playlist)));
++            customListTableData.Data.Add(new CustomCellInfo("清除图标", "清除", await PlaylistLibUtils.GeneratePlaylistIcon(playlist)));
+ 
+             // Add default image
+-            customListTableData.Data.Add(new CustomCellInfo("PlaylistManager Icon", "Default", playlistManagerIcon));
++            customListTableData.Data.Add(new CustomCellInfo("歌单管理器图标", "默认", playlistManagerIcon));
+ 
+             LoadImages();
+             foreach (var coverImage in coverImages)
+@@ -168,7 +168,7 @@ namespace PlaylistManager.UI
+         {
+             customListTableData.TableView.ClearSelection();
+             selectedIndex = index;
+-            popupModalsController.ShowYesNoModal(modalTransform, "Are you sure you want to change the image of the playlist? This cannot be reverted.", ChangeImage, animateParentCanvas: false);
++            popupModalsController.ShowYesNoModal(modalTransform, "确定要更换歌单封面吗？此操作无法撤销。", ChangeImage, animateParentCanvas: false);
+         }
+ 
+         private void ChangeImage()
+@@ -203,7 +203,7 @@ namespace PlaylistManager.UI
+                 }
+                 catch (Exception e)
+                 {
+-                    popupModalsController.ShowOkModal(modalTransform, "There was an error loading this image. Check logs for more details.", null, animateParentCanvas: false);
++                    popupModalsController.ShowOkModal(modalTransform, "加载图片出错，请查看日志了解详情。", null, animateParentCanvas: false);
+                     Plugin.Log.Critical("Could not load " + selectedImagePath + "\nException message: " + e.Message);
+                 }
+             }
+diff --git a/PlaylistManager/UI/ViewControllers/LevelDetailButtonsViewController.cs b/PlaylistManager/UI/ViewControllers/LevelDetailButtonsViewController.cs
+index 507e83a..c2ca202 100644
+--- a/PlaylistManager/UI/ViewControllers/LevelDetailButtonsViewController.cs
++++ b/PlaylistManager/UI/ViewControllers/LevelDetailButtonsViewController.cs
+@@ -89,11 +89,11 @@ namespace PlaylistManager.UI
+         {
+             if (selectedBeatmapLevel is PlaylistLevel)
+             {
+-                popupModalsController.ShowYesNoModal(standardLevelDetailViewController.transform, string.Format("Are you sure you would like to remove {0} from the playlist?", selectedBeatmapLevel.songName), RemoveSong);
++                popupModalsController.ShowYesNoModal(standardLevelDetailViewController.transform, string.Format("确定要从歌单中移除 {0} 吗？", selectedBeatmapLevel.songName), RemoveSong);
+             }
+             else
+             {
+-                popupModalsController.ShowOkModal(standardLevelDetailViewController.transform, "Error: The selected song is not part of a playlist.", null);
++                popupModalsController.ShowOkModal(standardLevelDetailViewController.transform, "错误：所选歌曲不在任何歌单中。", null);
+             }
+         }
+ 
+@@ -111,7 +111,7 @@ namespace PlaylistManager.UI
+             }
+             catch (Exception e)
+             {
+-                popupModalsController.ShowOkModal(standardLevelDetailViewController.transform, "An error occured while removing a song from the playlist.", null);
++                popupModalsController.ShowOkModal(standardLevelDetailViewController.transform, "从歌单移除歌曲时出错。", null);
+                 Plugin.Log.Critical(string.Format("An exception was thrown while adding a song to a playlist.\nException Message: {0}", e.Message));
+             }
+ 
+@@ -121,15 +121,15 @@ namespace PlaylistManager.UI
+             if ((PluginConfig.Instance.AuthorName.IndexOf("GOOBIE", StringComparison.OrdinalIgnoreCase) >= 0 || PluginConfig.Instance.AuthorName.IndexOf("ERIS", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                  PluginConfig.Instance.AuthorName.IndexOf("PINK", StringComparison.OrdinalIgnoreCase) >= 0 || PluginConfig.Instance.AuthorName.IndexOf("CANDL3", StringComparison.OrdinalIgnoreCase) >= 0) && PluginConfig.Instance.EasterEggs)
+             {
+-                levelCollectionNavigationController.SetDataForPack(selectedPlaylist.PlaylistLevelPack, true, true, $"{PluginConfig.Instance.AuthorName} Cute", false);
++                levelCollectionNavigationController.SetDataForPack(selectedPlaylist.PlaylistLevelPack, true, true, $"{PluginConfig.Instance.AuthorName} 很可爱", false);
+             }
+             else if (PluginConfig.Instance.AuthorName.IndexOf("JOSHABI", StringComparison.OrdinalIgnoreCase) >= 0)
+             {
+-                levelCollectionNavigationController.SetDataForPack(selectedPlaylist.PlaylistLevelPack, true, true, $"*Sneeze*", false);
++                levelCollectionNavigationController.SetDataForPack(selectedPlaylist.PlaylistLevelPack, true, true, $"*打喷嚏*", false);
+             }
+             else
+             {
+-                levelCollectionNavigationController.SetDataForPack(selectedPlaylist.PlaylistLevelPack, true, true, "Play", false);
++                levelCollectionNavigationController.SetDataForPack(selectedPlaylist.PlaylistLevelPack, true, true, "开始", false);
+             }
+ 
+             levelCollectionNavigationController.HideDetailViewController();
+@@ -161,7 +161,7 @@ namespace PlaylistManager.UI
+         private string HighlightButtonText => selectedDifficultyHighlighted ? "⬛" : "⬜";
+ 
+         [UIValue("highlight-button-hover")]
+-        private string HighlightButtonHover => selectedDifficultyHighlighted ? "Unhighlight selected difficulty" : "Highlight selected difficulty";
++        private string HighlightButtonHover => selectedDifficultyHighlighted ? "取消高亮所选难度" : "高亮所选难度";
+ 
+         #endregion
+ 
+diff --git a/PlaylistManager/UI/ViewControllers/PlaylistDetailViewButtonsController.cs b/PlaylistManager/UI/ViewControllers/PlaylistDetailViewButtonsController.cs
+index e9c9c60..40cca10 100644
+--- a/PlaylistManager/UI/ViewControllers/PlaylistDetailViewButtonsController.cs
++++ b/PlaylistManager/UI/ViewControllers/PlaylistDetailViewButtonsController.cs
+@@ -95,8 +95,8 @@ namespace PlaylistManager.UI
+         private void OnDelete()
+         {
+             var numberOfSongs = selectedPlaylist.PlaylistLevelPack.AllBeatmapLevels().Count;
+-            var checkboxText = numberOfSongs > 0 ? $"Also delete all {numberOfSongs} songs from the game." : "";
+-            popupModalsController.ShowYesNoModal(rootTransform, $"Are you sure you would like to delete the playlist \"{selectedPlaylist.Title}\"?", DeleteButtonPressed, checkboxText: checkboxText);
++            var checkboxText = numberOfSongs > 0 ? $"同时从游戏中删除全部 {numberOfSongs} 首歌曲。" : "";
++            popupModalsController.ShowYesNoModal(rootTransform, $"确定要删除歌单“{selectedPlaylist.Title}”吗？", DeleteButtonPressed, checkboxText: checkboxText);
+         }
+ 
+         private void DeleteButtonPressed()
+@@ -111,18 +111,18 @@ namespace PlaylistManager.UI
+             }
+             catch (Exception e)
+             {
+-                popupModalsController.ShowOkModal(rootTransform, "Error: Playlist cannot be deleted.", null);
++                popupModalsController.ShowOkModal(rootTransform, "错误：无法删除歌单。", null);
+                 Plugin.Log.Critical(string.Format("An exception was thrown while deleting a playlist.\nException message:{0}", e));
+             }
+         }
+ 
+         private async void DeleteSongs()
+         {
+-            popupModalsController.ShowLoadingModal(rootTransform, "Deleting Playlist & Songs");
++            popupModalsController.ShowLoadingModal(rootTransform, "正在删除歌单与歌曲");
+ 
+             var levelPaths = selectedPlaylist.BeatmapLevels
+                 .Where(l => !l.hasPrecalculatedData)
+-                .Select(l => SongCore.Collections.GetLoadedSaveData(l.levelID)?.customLevelFolderInfo.folderPath)
++                .Select(l => SongCore.Loader.CustomLevelLoader._loadedBeatmapSaveData.TryGetValue(l.levelID, out var loadedSaveData) ? loadedSaveData.customLevelFolderInfo.folderPath : null)
+                 .Where(p => p != null)
+                 .ToList();
+             await loader.DeleteSongsAsync(levelPaths);
+@@ -149,7 +149,7 @@ namespace PlaylistManager.UI
+         {
+             DownloadQueueEntry = new DownloadQueueEntry(selectedPlaylist, parentManager);
+             playlistDownloader.QueuePlaylist(DownloadQueueEntry);
+-            popupModalsController.ShowOkModal(rootTransform, $"{selectedPlaylist.Title} has been added to the download queue!", null);
++            popupModalsController.ShowOkModal(rootTransform, $"{selectedPlaylist.Title} 已加入下载队列！", null);
+         }
+ 
+         private void OnQueueUpdated()
+@@ -194,15 +194,15 @@ namespace PlaylistManager.UI
+             {
+                 if (DownloadQueueEntry != null)
+                 {
+-                    return "Playlist is downloading";
++                    return "歌单正在下载";
+                 }
+ 
+                 if (MissingSongs != null && MissingSongs.Count > 0)
+                 {
+-                    return $"Download {MissingSongs.Count} missing songs.";
++                    return $"下载 {MissingSongs.Count} 首缺失歌曲。";
+                 }
+ 
+-                return "All songs already downloaded";
++                return "所有歌曲均已下载";
+             }
+         }
+ 
+@@ -213,10 +213,10 @@ namespace PlaylistManager.UI
+             {
+                 if (DownloadQueueEntry != null)
+                 {
+-                    return "Can't delete playlist when it is downloading";
++                    return "正在下载时无法删除歌单";
+                 }
+ 
+-                return "Delete Playlist";
++                return "删除歌单";
+             }
+         }
+ 
+@@ -236,14 +236,14 @@ namespace PlaylistManager.UI
+         {
+             if (!selectedPlaylist.TryGetCustomData("syncURL", out var outSyncURL))
+             {
+-                popupModalsController.ShowOkModal(rootTransform, "Error: The selected playlist cannot be synced", null);
++                popupModalsController.ShowOkModal(rootTransform, "错误：所选歌单无法同步", null);
+                 return;
+             }
+ 
+             var syncURL = (string)outSyncURL;
+             var tokenSource = new CancellationTokenSource();
+ 
+-            popupModalsController.ShowOkModal(rootTransform, "Syncing Playlist", () => tokenSource.Cancel(), "Cancel");
++            popupModalsController.ShowOkModal(rootTransform, "正在同步歌单", () => tokenSource.Cancel(), "取消");
+             Stream playlistStream = null;
+ 
+             try
+@@ -258,8 +258,8 @@ namespace PlaylistManager.UI
+                 }
+                 else
+                 {
+-                    popupModalsController.OkText = "Error: The selected playlist cannot be synced";
+-                    popupModalsController.OkButtonText = "Ok";
++                    popupModalsController.OkText = "错误：所选歌单无法同步";
++                    popupModalsController.OkButtonText = "确定";
+                     return;
+                 }
+             }
+@@ -267,8 +267,8 @@ namespace PlaylistManager.UI
+             {
+                 if (!(e is TaskCanceledException))
+                 {
+-                    popupModalsController.OkText = "Error: The selected playlist cannot be synced";
+-                    popupModalsController.OkButtonText = "Ok";
++                    popupModalsController.OkText = "错误：所选歌单无法同步";
++                    popupModalsController.OkButtonText = "确定";
+                 }
+                 return;
+             }
+@@ -288,7 +288,7 @@ namespace PlaylistManager.UI
+                         DownloadRejected();
+                         break;
+                     case PluginConfig.SyncOptions.Ask:
+-                        popupModalsController.ShowYesNoModal(rootTransform, "Would you like to download the songs after syncing?", DownloadAccepted, noButtonPressedCallback: DownloadRejected);
++                        popupModalsController.ShowYesNoModal(rootTransform, "同步后是否下载歌曲？", DownloadAccepted, noButtonPressedCallback: DownloadRejected);
+                         break;
+                 }
+             }
+@@ -298,10 +298,10 @@ namespace PlaylistManager.UI
+         {
+             DownloadQueueEntry = new DownloadQueueEntry(selectedPlaylist, parentManager);
+             playlistDownloader.QueuePlaylist(DownloadQueueEntry);
+-            popupModalsController.ShowOkModal(rootTransform, "Playlist Synced and added to Download Queue!", null);
++            popupModalsController.ShowOkModal(rootTransform, "歌单已同步并加入下载队列！", null);
+         }
+ 
+-        private void DownloadRejected() => popupModalsController.ShowOkModal(rootTransform, "Playlist Synced!", null);
++        private void DownloadRejected() => popupModalsController.ShowOkModal(rootTransform, "歌单已同步！", null);
+ 
+         #endregion
+ 
+diff --git a/PlaylistManager/UI/ViewControllers/PlaylistDetailsViewController.cs b/PlaylistManager/UI/ViewControllers/PlaylistDetailsViewController.cs
+index 892b719..7886bf3 100644
+--- a/PlaylistManager/UI/ViewControllers/PlaylistDetailsViewController.cs
++++ b/PlaylistManager/UI/ViewControllers/PlaylistDetailsViewController.cs
+@@ -200,7 +200,7 @@ namespace PlaylistManager.UI
+             }
+             else if (PlaylistReadOnly != playlistReadOnly)
+             {
+-                popupModalsController.ShowYesNoModal(modalTransform, "To turn off read only, this playlist will be cloned and writing will be enabled on the clone. Proceed?", ClonePlaylist, noButtonPressedCallback: UpdateReadOnly, animateParentCanvas: false);
++                popupModalsController.ShowYesNoModal(modalTransform, "关闭只读会将此歌单复制一份，并在副本上启用写入。是否继续？", ClonePlaylist, noButtonPressedCallback: UpdateReadOnly, animateParentCanvas: false);
+             }
+         }
+ 
+@@ -213,12 +213,12 @@ namespace PlaylistManager.UI
+                 clonedPlaylist.ReadOnly = false;
+                 selectedPlaylist.RaisePlaylistChanged();
+                 parentManager.StorePlaylist(clonedPlaylist);
+-                PlaylistLibUtils.playlistManager.RequestRefresh("PlaylistManager (plugin)");
+-                popupModalsController.ShowOkModal(modalTransform, "Playlist Cloned!", null, animateParentCanvas: false);
++                PlaylistLibUtils.playlistManager.RequestRefresh("歌单管理器（插件）");
++                popupModalsController.ShowOkModal(modalTransform, "歌单已复制！", null, animateParentCanvas: false);
+             }
+             else
+             {
+-                popupModalsController.ShowOkModal(modalTransform, "An error occured while trying to clone the playlist. Please try again later.", null, animateParentCanvas: false);
++                popupModalsController.ShowOkModal(modalTransform, "复制歌单时出错，请稍后重试。", null, animateParentCanvas: false);
+             }
+             UpdateReadOnly();
+         }
+@@ -267,7 +267,7 @@ namespace PlaylistManager.UI
+             }
+             else if (PlaylistAllowDuplicates != playlistAllowDuplicates)
+             {
+-                popupModalsController.ShowYesNoModal(modalTransform, "Are you sure you want to turn off duplicates for this playlist? This will also delete all duplicate songs from this playlist.", DeleteDuplicates, noButtonPressedCallback: DontDeleteDuplicates, animateParentCanvas: false);
++                popupModalsController.ShowYesNoModal(modalTransform, "确定要关闭此歌单的允许重复吗？此操作会同时删除歌单中的所有重复歌曲。", DeleteDuplicates, noButtonPressedCallback: DontDeleteDuplicates, animateParentCanvas: false);
+             }
+         }
+ 
+@@ -329,7 +329,7 @@ namespace PlaylistManager.UI
+             }
+             catch (Exception e)
+             {
+-                popupModalsController.ShowOkModal(modalTransform, "There was an error loading this image. Check logs for more details.", null, animateParentCanvas: false);
++                popupModalsController.ShowOkModal(modalTransform, "加载图片出错，请查看日志了解详情。", null, animateParentCanvas: false);
+                 Plugin.Log.Critical(e.Message);
+             }
+         }
+@@ -341,7 +341,7 @@ namespace PlaylistManager.UI
+         }
+ 
+         [UIValue("cover-hint")]
+-        private string CoverHint => PlaylistReadOnly ? "Cover Image" : "Set Cover";
++        private string CoverHint => PlaylistReadOnly ? "封面图片" : "设置封面";
+ 
+         #endregion
+ 
+diff --git a/PlaylistManager/UI/ViewControllers/PlaylistViewButtonsController.cs b/PlaylistManager/UI/ViewControllers/PlaylistViewButtonsController.cs
+index d686608..6d2b401 100644
+--- a/PlaylistManager/UI/ViewControllers/PlaylistViewButtonsController.cs
++++ b/PlaylistManager/UI/ViewControllers/PlaylistViewButtonsController.cs
+@@ -156,13 +156,13 @@ namespace PlaylistManager.UI
+             }
+ 
+             var playlist = PlaylistLibUtils.CreatePlaylistWithConfig(playlistName, parentManager ?? BeatSaberPlaylistsLib.PlaylistManager.DefaultManager);
+-            popupModalsController.ShowYesNoModal(rootTransform, $"Successfully created {playlist.Title}", () =>
++            popupModalsController.ShowYesNoModal(rootTransform, $"已成功创建歌单：{playlist.Title}", () =>
+             {
+                 // In case the category isn't already playlists which it shouldn't be
+                 levelCategorySegmentedControl.SelectCellWithNumber(1);
+                 selectLevelCategoryViewController.LevelFilterCategoryIconSegmentedControlDidSelectCell(levelCategorySegmentedControl, 1);
+                 levelFilteringNavigationController.SelectAnnotatedBeatmapLevelCollection(playlist.PlaylistLevelPack);
+-            }, "Go to playlist", "Dismiss");
++            }, "前往歌单", "关闭");
+         }
+ 
+         #endregion
+diff --git a/PlaylistManager/UI/ViewControllers/PopupModalsController.cs b/PlaylistManager/UI/ViewControllers/PopupModalsController.cs
+index ceca2b1..e9dfe11 100644
+--- a/PlaylistManager/UI/ViewControllers/PopupModalsController.cs
++++ b/PlaylistManager/UI/ViewControllers/PopupModalsController.cs
+@@ -27,14 +27,14 @@ namespace PlaylistManager.UI
+ 
+         private string _yesNoText = "";
+         private string _checkboxText = "";
+-        private string _yesButtonText = "Yes";
+-        private string _noButtonText = "No";
++        private string _yesButtonText = "是";
++        private string _noButtonText = "否";
+ 
+         private bool _checkboxValue = false;
+         private bool _checkboxActive = false;
+ 
+         private string _okText = "";
+-        private string _okButtonText = "Ok";
++        private string _okButtonText = "确定";
+ 
+         private string _loadingText = "";
+ 
+@@ -117,7 +117,7 @@ namespace PlaylistManager.UI
+                 popupContents.noButtonText, popupContents.noButtonPressedCallback, popupContents.animateParentCanvas, popupContents.checkboxText);
+         }
+ 
+-        internal void ShowYesNoModal(Transform parent, string text, Action yesButtonPressedCallback, string yesButtonText = "Yes", string noButtonText = "No", Action noButtonPressedCallback = null, bool animateParentCanvas = true, string checkboxText = "")
++        internal void ShowYesNoModal(Transform parent, string text, Action yesButtonPressedCallback, string yesButtonText = "是", string noButtonText = "否", Action noButtonPressedCallback = null, bool animateParentCanvas = true, string checkboxText = "")
+         {
+             Parse();
+             yesNoModalTransform.localPosition = yesNoModalPosition;
+@@ -241,7 +241,7 @@ namespace PlaylistManager.UI
+             ShowOkModal(popupContents.parent, popupContents.message, popupContents.buttonPressedCallback, popupContents.okButtonText, popupContents.animateParentCanvas);
+         }
+ 
+-        internal void ShowOkModal(Transform parent, string text, Action buttonPressedCallback, string okButtonText = "Ok", bool animateParentCanvas = true)
++        internal void ShowOkModal(Transform parent, string text, Action buttonPressedCallback, string okButtonText = "确定", bool animateParentCanvas = true)
+         {
+             Parse();
+             okModalTransform.localPosition = okModalPosition;
+diff --git a/PlaylistManager/UI/ViewControllers/SettingsViewController.cs b/PlaylistManager/UI/ViewControllers/SettingsViewController.cs
+index 43b58be..edff140 100644
+--- a/PlaylistManager/UI/ViewControllers/SettingsViewController.cs
++++ b/PlaylistManager/UI/ViewControllers/SettingsViewController.cs
+@@ -93,7 +93,7 @@ namespace PlaylistManager.UI
+         [UIAction("sync-formatter")]
+         private string PositionFormatter(int index)
+         {
+-            return ((PluginConfig.SyncOptions)index).ToString();
++            return ((PluginConfig.SyncOptions)index) switch { PluginConfig.SyncOptions.Off => "从不", PluginConfig.SyncOptions.On => "始终", PluginConfig.SyncOptions.Ask => "询问", _ => "询问" };
+         }
+ 
+         #region Default Playlist Settings
+diff --git a/PlaylistManager/UI/Views/AddPlaylistModal.bsml b/PlaylistManager/UI/Views/AddPlaylistModal.bsml
+index 0a99b4c..fc4c4c0 100644
+--- a/PlaylistManager/UI/Views/AddPlaylistModal.bsml
++++ b/PlaylistManager/UI/Views/AddPlaylistModal.bsml
+@@ -12,8 +12,8 @@
+ 				<list id='dropdown-options' pref-width='15' pref-height='18' select-cell='select-option' list-style='Simple' />
+ 			</horizontal>
+ 		</modal>
+-		<button id ='create-playlist-button' text='+' hover-hint='Create a new playlist/folder' click-event='open-dropdown' anchor-pos-x ='5' anchor-pos-y='-70' />
++		<button id ='create-playlist-button' text='+' hover-hint='创建新歌单/文件夹' click-event='open-dropdown' anchor-pos-x ='5' anchor-pos-y='-70' />
+ 		<button text='x' click-event='close-modal' anchor-pos-x ='60' anchor-pos-y='-5' />
+-		<checkbox-setting id='highlight-checkbox' text='Highlight Selected Difficulty' value='highlight-difficulty' bind-value='true' apply-on-change='true' anchor-pos-x='0' anchor-pos-y='-67.5' />
++		<checkbox-setting id='highlight-checkbox' text='高亮所选难度' value='highlight-difficulty' bind-value='true' apply-on-change='true' anchor-pos-x='0' anchor-pos-y='-67.5' />
+ 	</modal>
+ </bg>
+\ No newline at end of file
+diff --git a/PlaylistManager/UI/Views/ChangelogView.bsml b/PlaylistManager/UI/Views/ChangelogView.bsml
+index 69693cc..5319991 100644
+--- a/PlaylistManager/UI/Views/ChangelogView.bsml
++++ b/PlaylistManager/UI/Views/ChangelogView.bsml
+@@ -1,6 +1,6 @@
+ ﻿<vertical vertical-fit='MinSize' min-height='80' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ 	<horizontal anchor-min-y='1'  bg='panel-top' pad-left='10' pad-right='10' horizontal-fit='PreferredSize'>
+-		<text text='Changelog' italics='true' align='Center' font-size='8' />
++		<text text='更新日志' italics='true' align='Center' font-size='8' />
+ 	</horizontal>
+ 	<horizontal/>
+ 	<loading-indicator active='~is-loading' preserve-aspect='true' pref-width='20' pref-height='20' />
+diff --git a/PlaylistManager/UI/Views/ContributorsView.bsml b/PlaylistManager/UI/Views/ContributorsView.bsml
+index 8f82ce7..1a35b1f 100644
+--- a/PlaylistManager/UI/Views/ContributorsView.bsml
++++ b/PlaylistManager/UI/Views/ContributorsView.bsml
+@@ -1,6 +1,6 @@
+ ﻿<bg xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ 	<horizontal anchor-min-y='1'  bg='panel-top' pad-left='10' pad-right='10' horizontal-fit='PreferredSize'>
+-		<text text='Contributors' italics='true' align='Center' font-size='8' />
++		<text text='贡献者' italics='true' align='Center' font-size='8' />
+ 	</horizontal>
+ 	<custom-list anchor-pos-x='-2' anchor-pos-y='-25' id='contributors-list' clickable-cells='false' list-width='100' cell-size='15'>
+ 		<image anchor-pos-x='15' size-delta-x='12' preserve-aspect='true' anchor-min-x='0' anchor-min-y='0' anchor-max-x='0' anchor-max-y='1' id='icon' />
+@@ -15,7 +15,7 @@
+ 			<clickable-image src='PlaylistManager.Icons.Youtube.png' active='~youtube-active' hover-hint='Youtube' on-click='youtube-click' size-delta-x='7' preserve-aspect='true' />
+ 			<clickable-image src='PlaylistManager.Icons.Twitch.png' active='~twitch-active' hover-hint='Twitch' on-click='twitch-click' size-delta-x='7' preserve-aspect='true' />
+ 			<clickable-image src='PlaylistManager.Icons.Github.png' active='~github-active' hover-hint='Github' on-click='github-click' size-delta-x='7' preserve-aspect='true' />
+-			<clickable-image src='PlaylistManager.Icons.Kofi.png' active='~kofi-active' hover-hint='Donate!' on-click='kofi-click' size-delta-x='7' preserve-aspect='true' />
++			<clickable-image src='PlaylistManager.Icons.Kofi.png' active='~kofi-active' hover-hint='赞助！' on-click='kofi-click' size-delta-x='7' preserve-aspect='true' />
+ 		</horizontal>
+ 	</custom-list>
+ </bg>
+\ No newline at end of file
+diff --git a/PlaylistManager/UI/Views/FoldersView.bsml b/PlaylistManager/UI/Views/FoldersView.bsml
+index c28cdf1..1c974d4 100644
+--- a/PlaylistManager/UI/Views/FoldersView.bsml
++++ b/PlaylistManager/UI/Views/FoldersView.bsml
+@@ -4,9 +4,9 @@
+ 			<button text='&lt;' on-click='back-button-click' />
+ 			<text text='~folder-text' />
+ 			<horizontal horizontal-fit='PreferredSize' preferred-width='33'>
+-				<button id='rename-button' text='Rename' hover-hint='Rename the current folder' on-click='rename-folder' />
+-				<button id='delete-button' text='🗑' hover-hint='Delete the current folder' on-click='delete-folder'/>
+-				<button text='+' hover-hint='Create a new folder' on-click='create-folder' />
++				<button id='rename-button' text='重命名' hover-hint='重命名当前文件夹' on-click='rename-folder' />
++				<button id='delete-button' text='🗑' hover-hint='删除当前文件夹' on-click='delete-folder'/>
++				<button text='+' hover-hint='创建新文件夹' on-click='create-folder' />
+ 			</horizontal>
+ 		</horizontal>
+ 		<horizontal horizontal-fit='PreferredSize' preferred-width='72' preferred-height='15' align-to-center='true'>
+diff --git a/PlaylistManager/UI/Views/ImageSelectionModal.bsml b/PlaylistManager/UI/Views/ImageSelectionModal.bsml
+index b501adf..10aebde 100644
+--- a/PlaylistManager/UI/Views/ImageSelectionModal.bsml
++++ b/PlaylistManager/UI/Views/ImageSelectionModal.bsml
+@@ -5,6 +5,6 @@
+ 			<list id='list' cell-size='18' preferred-width='18' preferred-height='54' visible-cells='3' select-cell='select-cell' list-style='Box' align-to-center='false' show-scrollbar='true' stick-scrolling='true' active="~is-not-loading" />
+ 		</vertical>
+ 		<button text='^' click-event='close-modal' anchor-pos-x ='29.5' anchor-pos-y='-3.5' />
+-		<button text='❓' anchor-pos-x ='20.5' anchor-pos-y='-3.5' hover-hint='Images can be added to the Playlists\CoverImages folder and they will appear here.' />
++		<button text='❓' anchor-pos-x ='20.5' anchor-pos-y='-3.5' hover-hint='将图片放入 Playlists\CoverImages 文件夹后，会显示在这里。' />
+ 	</modal>
+ </bg>
+\ No newline at end of file
+diff --git a/PlaylistManager/UI/Views/LevelDetailButtonsView.bsml b/PlaylistManager/UI/Views/LevelDetailButtonsView.bsml
+index 439fcf0..e01997f 100644
+--- a/PlaylistManager/UI/Views/LevelDetailButtonsView.bsml
++++ b/PlaylistManager/UI/Views/LevelDetailButtonsView.bsml
+@@ -1,7 +1,7 @@
+ ﻿<bg id='root' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ 	<horizontal horizontal-fit='PreferredSize' vertical-fit='PreferredSize' pref-width='30' child-expand-width='false' anchor-pos-x='33' anchor-pos-y='20' child-align='UpperRight'>
+-		<icon-button icon='PlaylistManager.Icons.AddToPlaylist.png' hover-hint='Add song to a playlist' pref-width='10' pref-height='10' on-click='add-button-click' active='~add-active' />
+-		<icon-button icon='PlaylistManager.Icons.RemoveFromPlaylist.png' hover-hint='Remove song from this playlist' pref-width='10' pref-height='10' on-click='remove-button-click' active='~playlist-song' />
++		<icon-button icon='PlaylistManager.Icons.AddToPlaylist.png' hover-hint='添加歌曲到歌单' pref-width='10' pref-height='10' on-click='add-button-click' active='~add-active' />
++		<icon-button icon='PlaylistManager.Icons.RemoveFromPlaylist.png' hover-hint='从当前歌单移除歌曲' pref-width='10' pref-height='10' on-click='remove-button-click' active='~playlist-song' />
+ 		<button text='~highlight-button-text' italics='false' hover-hint='~highlight-button-hover' pref-width='10' pref-height='10' on-click='highlight-button-click' active='~playlist-song' />
+ 	</horizontal>
+ </bg>
+\ No newline at end of file
+diff --git a/PlaylistManager/UI/Views/PlaylistDetailViewButtons.bsml b/PlaylistManager/UI/Views/PlaylistDetailViewButtons.bsml
+index 1618dbc..9d1ee12 100644
+--- a/PlaylistManager/UI/Views/PlaylistDetailViewButtons.bsml
++++ b/PlaylistManager/UI/Views/PlaylistDetailViewButtons.bsml
+@@ -1,8 +1,8 @@
+ ﻿<bg id='root' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+-	<primary-button text='ℹ' italics='false' hover-hint='View Playlist Info' on-click='details-click' anchor-pos-x='-23' anchor-pos-y='0' />
+-	<icon-button id='sync-button' icon='PlaylistManager.Icons.Sync.png' anchor-pos-x='51' anchor-pos-y='-3' hover-hint='Sync Playlist' on-click='sync-click' interactable='~playlist-not-downloading' />
++	<primary-button text='ℹ' italics='false' hover-hint='查看歌单信息' on-click='details-click' anchor-pos-x='-23' anchor-pos-y='0' />
++	<icon-button id='sync-button' icon='PlaylistManager.Icons.Sync.png' anchor-pos-x='51' anchor-pos-y='-3' hover-hint='同步歌单' on-click='sync-click' interactable='~playlist-not-downloading' />
+ 	<vertical>
+-		<button text='⏬ Download' italics='false' on-click='download-click' hover-hint='~download-hint' interactable='~download-interactable' />
+-		<button text='🗑 Delete' italics='false' on-click='delete-click' hover-hint='~delete-hint' interactable='~playlist-not-downloading' />
++		<button text='⏬ 下载' italics='false' on-click='download-click' hover-hint='~download-hint' interactable='~download-interactable' />
++		<button text='🗑 删除' italics='false' on-click='delete-click' hover-hint='~delete-hint' interactable='~playlist-not-downloading' />
+ 	</vertical>
+ </bg>
+\ No newline at end of file
+diff --git a/PlaylistManager/UI/Views/PlaylistDetailsView.bsml b/PlaylistManager/UI/Views/PlaylistDetailsView.bsml
+index e733a23..7ba26e6 100644
+--- a/PlaylistManager/UI/Views/PlaylistDetailsView.bsml
++++ b/PlaylistManager/UI/Views/PlaylistDetailsView.bsml
+@@ -1,10 +1,10 @@
+ ﻿<bg xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ 	<modal id='modal' show-event='open-modal' hide-event='close-modal' clickerino-offerino-closerino="true" anchor-pos-y='10' size-delta-x='70' size-delta-y='80' move-to-center='false'>
+ 		<vertical horizontal-fit='PreferredSize' vertical-fit='PreferredSize' anchor-pos-y='-12' preferred-width='65' preferred-height='60'>
+-			<string-setting id='name-setting' text='Name' value='playlist-name' interactable='~editable' apply-on-change='true' bind-value='true' formatter='string-formatter' hover-hint='~name-hint' />
+-			<string-setting id='author-setting' text='Author' value='playlist-author' interactable='~editable' apply-on-change='true' bind-value='true' formatter='string-formatter' hover-hint='~author-hint' />
+-			<checkbox-setting text='Read Only' value='playlist-read-only' on-change='read-only-toggled' set-event='read-only-set' bind-value='true' active='~read-only-visible' />
+-			<checkbox-setting text='Allow Duplicates' value='playlist-allow-duplicates' interactable='~editable' on-change='duplicates-toggled' set-event='duplicates-set' bind-value='true' />
++			<string-setting id='name-setting' text='名称' value='playlist-name' interactable='~editable' apply-on-change='true' bind-value='true' formatter='string-formatter' hover-hint='~name-hint' />
++			<string-setting id='author-setting' text='作者' value='playlist-author' interactable='~editable' apply-on-change='true' bind-value='true' formatter='string-formatter' hover-hint='~author-hint' />
++			<checkbox-setting text='只读' value='playlist-read-only' on-change='read-only-toggled' set-event='read-only-set' bind-value='true' active='~read-only-visible' />
++			<checkbox-setting text='允许重复' value='playlist-allow-duplicates' interactable='~editable' on-change='duplicates-toggled' set-event='duplicates-set' bind-value='true' />
+ 			<vertical horizontal-fit='PreferredSize' vertical-fit='PreferredSize' preferred-width='65' preferred-height='25'>
+ 				<text-page id='text-page' text='~playlist-description' />
+ 			</vertical>
+diff --git a/PlaylistManager/UI/Views/PlaylistDownloaderView.bsml b/PlaylistManager/UI/Views/PlaylistDownloaderView.bsml
+index 688ecba..4962c1b 100644
+--- a/PlaylistManager/UI/Views/PlaylistDownloaderView.bsml
++++ b/PlaylistManager/UI/Views/PlaylistDownloaderView.bsml
+@@ -1,11 +1,11 @@
+ ﻿<bg id='root' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ 	<horizontal anchor-min-y='1.1'  bg='panel-top' pad-left='10' pad-right='10' horizontal-fit='PreferredSize'>
+-		<text text='Download Queue' italics='true' align='Center' font-size='8' />
++		<text text='下载队列' italics='true' align='Center' font-size='8' />
+ 	</horizontal>
+ 	<custom-list anchor-pos-x='-2' anchor-pos-y='-2' id='download-list' clickable-cells='false' list-width='90' visible-cells='6' cell-size='9' show-scrollbar='true' stick-scrolling='true'>
+ 		<image anchor-pos-x='5' pref-width='4' pref-height='4' anchor-min-x='0' anchor-min-y='0' anchor-max-x='0' anchor-max-y='1' id='playlist-cover' />
+ 		<horizontal child-expand-width='true' child-control-width='false' anchor-pos-x='11' pref-width='80'>
+-			<button id='abort-button' on-click='abort-clicked' ignore-layout='true' text='Abort' face-color='red' hover-hint='Abort this download' anchor-pos-x='70' anchor-pos-y='-5' />
++			<button id='abort-button' on-click='abort-clicked' ignore-layout='true' text='中止' face-color='red' hover-hint='中止此下载' anchor-pos-x='70' anchor-pos-y='-5' />
+ 			<vertical  anchor-pos-x='20' anchor-min-x='0' anchor-max-x='0' child-align='MiddleLeft' vertical-fit='PreferredSize'>
+ 				<text text='~playlist-name' italics='true' font-size='4' />
+ 				<text text='~playlist-subtext' italics='true' font-size='3' />
+diff --git a/PlaylistManager/UI/Views/PlaylistViewButtons.bsml b/PlaylistManager/UI/Views/PlaylistViewButtons.bsml
+index 95e8bfe..388a2ac 100644
+--- a/PlaylistManager/UI/Views/PlaylistViewButtons.bsml
++++ b/PlaylistManager/UI/Views/PlaylistViewButtons.bsml
+@@ -1,7 +1,7 @@
+ ﻿<bg id='root' active='false' anchor-pos-x='38' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+-	<action-button text='+' on-click='create-click' italics='false' anchor-pos-y='-0.5' hover-hint='Create a new playlist!' pref-height='14' pref-width='4' />
+-	<button id='download-button' text='⏬' italics='false' hover-hint='Playlist Download Queue' on-click='queue-click' interactable='~queue-interactable' anchor-pos-x='54.1' anchor-pos-y='-4' pref-width='4' />
+-	<icon-button id='flow-button' icon='PlaylistManager.Icons.ButtonIcon.png' hover-hint='PlaylistManager Menu' on-click='flow-click' anchor-pos-x='53' anchor-pos-y='-10' pref-height='18' />
++	<action-button text='+' on-click='create-click' italics='false' anchor-pos-y='-0.5' hover-hint='创建新歌单！' pref-height='14' pref-width='4' />
++	<button id='download-button' text='⏬' italics='false' hover-hint='歌单下载队列' on-click='queue-click' interactable='~queue-interactable' anchor-pos-x='54.1' anchor-pos-y='-4' pref-width='4' />
++	<icon-button id='flow-button' icon='PlaylistManager.Icons.ButtonIcon.png' hover-hint='歌单管理器菜单' on-click='flow-click' anchor-pos-x='53' anchor-pos-y='-10' pref-height='18' />
+ 	<modal id='queue-modal' hide-event='close-queue' clickerino-offerino-closerino='true' size-delta-x='75' size-delta-y='56.25' move-to-center='false' anchor-pos-x='-30' anchor-pos-y='-35'>
+ 		<button text='x' anchor-pos-x='69.5' anchor-pos-y='-4.13' click-event='close-queue' />
+ 	</modal>
+diff --git a/PlaylistManager/UI/Views/SettingsView.bsml b/PlaylistManager/UI/Views/SettingsView.bsml
+index b4a1c89..afcb9dd 100644
+--- a/PlaylistManager/UI/Views/SettingsView.bsml
++++ b/PlaylistManager/UI/Views/SettingsView.bsml
+@@ -1,35 +1,35 @@
+ ﻿<bg xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ 	<horizontal anchor-min-y='1'  bg='panel-top' pad-left='10' pad-right='10' horizontal-fit='PreferredSize'>
+-		<text text='PlaylistManager Settings' align='Center' italics='true' font-size='8' />
++		<text text='歌单管理器设置' align='Center' italics='true' font-size='8' />
+ 	</horizontal>
+ 	<settings-container size-delta='-50 -18' anchor-pos-y='5' vertical-fit='PreferredSize' child-control-height='true'>
+-		<text text='Default Playlist Settings' align='Left' italics='true' font-size='5' />
++		<text text='默认歌单设置' align='Left' italics='true' font-size='5' />
+ 		<vertical background='round-rect-panel' background-color='white' pad='2'>
+-			<checkbox value='no-image' text='Disable Default Icon' hover-hint='Do not add the default playlist image for new playlists.' apply-on-change='true' bind-value='true' />
+-			<checkbox value='allow-duplicates' text='Default Allow Duplicates' hover-hint='Default value for Allow Duplicates when creating a new playlist.' apply-on-change='true' bind-value='true' />
+-			<checkbox value='auto-name' text='Set Name Automatically' hover-hint='Set the name of the playlist author automatically based on your username' apply-on-change='true' bind-value='true' spacing='5' />
+-			<string-setting value='author-name' text='Default Author Name' hover-hint='Change the name of the playlist author for new playlists.' active='~name-active' apply-on-change='true' bind-value='true' />
++			<checkbox value='no-image' text='禁用默认图标' hover-hint='创建新歌单时不添加默认封面图片。' apply-on-change='true' bind-value='true' />
++			<checkbox value='allow-duplicates' text='默认允许重复' hover-hint='创建新歌单时“允许重复”选项的默认值。' apply-on-change='true' bind-value='true' />
++			<checkbox value='auto-name' text='自动设置作者名' hover-hint='根据你的游戏用户名自动设置歌单作者名' apply-on-change='true' bind-value='true' spacing='5' />
++			<string-setting value='author-name' text='默认作者名' hover-hint='更改新歌单使用的默认作者名。' active='~name-active' apply-on-change='true' bind-value='true' />
+ 		</vertical>
+-		<text text='User Interface Settings' align='Left' italics='true' font-size='5' />
++		<text text='界面设置' align='Left' italics='true' font-size='5' />
+ 		<vertical background='round-rect-panel' background-color='white' pad='2'>
+-			<checkbox value='hover-hint' text='Playlist Name on Hover' hover-hint='Show playlist name when hovering over one in the table.' apply-on-change='true' bind-value='true' />
+-			<checkbox value='download-icon' text='Show Download Icon' hover-hint='Show download icon for playlists if songs are missing.' apply-on-change='true' bind-value='true' />
+-			<checkbox value='blurred-art' text='Blurred Artwork' hover-hint='Use blurred artwork for playlist cover in preview.' apply-on-change='true' bind-value='true' />
+-			<checkbox value='no-folders' text='Disable Folders &amp; Categories' hover-hint='Do not use folders and categories (this also disables loading playlists from subfolders).' apply-on-change='true' bind-value='true' />
++			<checkbox value='hover-hint' text='悬停显示歌单名' hover-hint='鼠标悬停在列表中的歌单上时显示歌单名称。' apply-on-change='true' bind-value='true' />
++			<checkbox value='download-icon' text='显示下载图标' hover-hint='歌单中有缺失歌曲时显示下载图标。' apply-on-change='true' bind-value='true' />
++			<checkbox value='blurred-art' text='模糊封面' hover-hint='在预览中使用模糊处理后的歌单封面。' apply-on-change='true' bind-value='true' />
++			<checkbox value='no-folders' text='禁用文件夹与分类' hover-hint='不使用文件夹与分类功能（同时也会禁用从子文件夹加载歌单）。' apply-on-change='true' bind-value='true' />
+ 		</vertical>
+-		<text text='Other Settings' align='Left' italics='true' font-size='5' />
++		<text text='其他设置' align='Left' italics='true' font-size='5' />
+ 		<vertical background='round-rect-panel' background-color='white' pad='2'>
+-			<increment-setting text='Download Songs After Sync' hover-hint='Choose if songs should always download after a sync or have it always ask.' value='sync-option' formatter='sync-formatter' min='0' max='2' increment='1' integer-only='true' apply-on-change='true' bind-value='true' />
+-			<checkbox value='gameplay-download' text='Download Playlists During Gameplay' hover-hint='Download playlists while also playing a game scene instead of pausing, can cause performance issues on low end systems.' apply-on-change='true' bind-value='true' />
+-			<checkbox value='drive-protection' text='Drive Protection' hover-hint='Show a warning when downloading on low drive space (less than 100MB) instead of continuing to download.' apply-on-change='true' bind-value='true' />
+-			<checkbox value='easter-eggs' text='Easter Eggs' hover-hint='Enable easter eggs in this mod.' apply-on-change='true' bind-value='true' />
++			<increment-setting text='同步后下载歌曲' hover-hint='选择同步歌单后是始终下载歌曲，还是每次都询问。' value='sync-option' formatter='sync-formatter' min='0' max='2' increment='1' integer-only='true' apply-on-change='true' bind-value='true' />
++			<checkbox value='gameplay-download' text='游戏过程中下载歌单' hover-hint='在游玩关卡时继续下载歌单而不暂停，在低配电脑上可能导致性能问题。' apply-on-change='true' bind-value='true' />
++			<checkbox value='drive-protection' text='磁盘空间保护' hover-hint='磁盘剩余空间不足 100MB 时弹出警告，而不是直接继续下载。' apply-on-change='true' bind-value='true' />
++			<checkbox value='easter-eggs' text='彩蛋' hover-hint='启用模组中的隐藏彩蛋。' apply-on-change='true' bind-value='true' />
+ 		</vertical>
+ 	</settings-container>
+ 	<horizontal anchor-min='0 0' anchor-max='1 0' anchored-position='0 13'>
+-		<text text='The game will perform a soft restart after applying these settings. Are you sure?' italics='true' color='red' active='~soft-restart' align='Center' />
++		<text text='应用这些设置后游戏将会软重启，确定继续吗？' italics='true' color='red' active='~soft-restart' align='Center' />
+ 	</horizontal>
+ 	<horizontal horizontal-fit='PreferredSize' child-control-height='false' child-expand-height='false' child-align='MiddleCenter' anchor-min-x='0.5' anchor-max-x='0.5' anchor-min-y='0' anchor-max-y='0' size-delta-x='120' size-delta-y='10' pivot-y='0' spacing='2'>
+-		<button text='Cancel' pref-width='34' pref-height='10' on-click='cancel-click' />
+-		<action-button text='Ok' pref-width='34' pref-height='10' on-click='ok-click' />
++		<button text='取消' pref-width='34' pref-height='10' on-click='cancel-click' />
++		<action-button text='确定' pref-width='34' pref-height='10' on-click='ok-click' />
+ 	</horizontal>
+ </bg>
+\ No newline at end of file
+diff --git a/PlaylistManager/Util/CjkFontFallback.cs b/PlaylistManager/Util/CjkFontFallback.cs
+new file mode 100644
+index 0000000..cacd655
+--- /dev/null
++++ b/PlaylistManager/Util/CjkFontFallback.cs
+@@ -0,0 +1,122 @@
++using BeatSaberMarkupLanguage;
++using BeatSaberMarkupLanguage.Util;
++using IPA.Utilities.Async;
++using System;
++using System.Linq;
++using System.Threading.Tasks;
++using TMPro;
++using IPALogger = IPA.Logging.Logger;
++
++namespace PlaylistManager.Util
++{
++    /// <summary>
++    /// 中文字体兜底：BSML 1.12.x 会移除游戏自带的中日韩 fallback 字体，
++    /// 这里在系统字体加载完成、主菜单出现后把 Windows 中文字体挂到 BSML 主字体上。
++    /// 任何一步失败只写日志，不抛异常、不影响插件加载。
++    /// </summary>
++    internal static class CjkFontFallback
++    {
++        private static readonly string[] CandidateFamilies = {
++            "Microsoft YaHei UI",
++            "Microsoft YaHei",
++            "Microsoft JhengHei UI",
++            "SimSun",
++        };
++
++        private const int MaxAttempts = 300;
++        private const int RetryDelayMs = 100;
++
++        private static IPALogger _log;
++
++        internal static void Init(IPALogger log)
++        {
++            _log = log;
++            Task.Run(ApplyWhenReadyAsync);
++        }
++
++        private static async Task ApplyWhenReadyAsync()
++        {
++            try
++            {
++                await FontManager.AsyncLoadSystemFonts();
++            }
++            catch (Exception ex)
++            {
++                _log?.Warn("CJK font fallback: 系统字体加载失败：" + ex.Message);
++                return;
++            }
++
++            try
++            {
++                await MainMenuAwaiter.WaitForMainMenuAsync();
++            }
++            catch (Exception ex)
++            {
++                _log?.Warn("CJK font fallback: 等待主菜单失败：" + ex.Message);
++                return;
++            }
++
++            for (int attempt = 0; attempt < MaxAttempts; attempt++)
++            {
++                try
++                {
++                    bool done = await UnityMainThreadTaskScheduler.Factory.StartNew(ApplyOnMainThread);
++                    if (done) return;
++                }
++                catch (Exception ex)
++                {
++                    _log?.Warn("CJK font fallback: 应用字体失败：" + ex.Message);
++                    return;
++                }
++
++                await Task.Delay(RetryDelayMs);
++            }
++
++            _log?.Warn("CJK font fallback: 超时仍未拿到 BSML 主字体，已放弃");
++        }
++
++        private static bool ApplyOnMainThread()
++        {
++            TMP_FontAsset mainFont = BeatSaberUI.MainTextFont;
++            if (mainFont == null)
++                return false;
++
++            var fallbacks = mainFont.fallbackFontAssetTable;
++            if (fallbacks == null)
++                return true;
++
++            int added = 0;
++            int existing = 0;
++            foreach (string family in CandidateFamilies)
++            {
++                try
++                {
++                    if (!FontManager.TryGetTMPFontByFamily(family, out TMP_FontAsset font) || font == null)
++                        continue;
++
++                    if (fallbacks.Any(x => x != null && x.name == font.name))
++                    {
++                        existing++;
++                        continue;
++                    }
++
++                    fallbacks.Add(font);
++                    added++;
++                }
++                catch (Exception ex)
++                {
++                    _log?.Warn("CJK font fallback: 加载字体 \"" + family + "\" 失败：" + ex.Message);
++                }
++            }
++
++            if (added > 0)
++                _log?.Info("CJK font fallback: 已挂载 " + added + " 个中文字体到 BSML 主字体");
++            else if (existing > 0)
++                _log?.Info("CJK font fallback: 中文字体已在 BSML 主字体 fallback 链中（" + existing + " 个），无需重复挂载");
++            else
++                _log?.Warn("CJK font fallback: 没有找到可用的中文字体（可能需要安装微软雅黑）");
++
++            return true;
++        }
++    }
++}
+\ No newline at end of file
+diff --git a/PlaylistManager/manifest.json b/PlaylistManager/manifest.json
+index f587430..ecce601 100644
+--- a/PlaylistManager/manifest.json
++++ b/PlaylistManager/manifest.json
+@@ -1,12 +1,12 @@
+ {
+     "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
+     "id": "PlaylistManager",
+-    "name": "PlaylistManager",
+-    "author": "PixelBoom",
++    "name": "歌单管理器",
++    "author": "PixelBoom（汉化：super-lsp）",
+     "version": "1.7.3",
+     "description": [
+         "#![PlaylistManager.Description.md]",
+-        "Load, Create, Edit, Organize Playlists and Download their Songs in Beat Saber."
++        "在 Beat Saber 中加载、创建、编辑、整理歌单，并下载歌单中的歌曲。"
+     ],
+     "gameVersion": "1.37.4",
+     "icon": "PlaylistManager.Icons.Logo.png",
+diff --git a/README.md b/README.md
+index 2aa7b75..e087871 100644
+--- a/README.md
++++ b/README.md
+@@ -1,42 +1,33 @@
+-<img src="https://github.com/rithik-b/PlaylistManager/blob/master/PlaylistManager/Icons/Logo.png?raw=true" alt="Logo created by Interz" width="256" height="256">
+-
+-# PlaylistManager
+-Load, Create, Edit, Organize Playlists and Download their Songs in Beat Saber.
+-
+-## Features
+-- View Playlists
+-	- View songs
+-	- View metadata such as title, author, description and cover image
+-	- View suggested difficulties
+-- Edit Playlists
+-	- Add custom songs and OST songs to playlists (along with specific difficulties)
+-	- Remove songs from playlists
+-	- Edit the title, author and cover image
+-- Manage Playlists
+-	- Create playlists
+-	- Delete playlists
+-	- Create folders to store playlists in
+-	- Delete folders
+-- Download missing songs in playlists
+-- Sync some playlists with the internet (example map pools)
+-
+-## Download
+-Download the latest version of the mod (v1.6.4) [here](https://github.com/rithik-b/PlaylistManager/releases/tag/1.6.4 "here").
+-To install, move the dll to your Plugins folder.
+-
+-**SongCore**, **BeatSaverSharp**, **BeatSaberMarkupLanguage (BSML)**, **SiraUtil** and **BeatSaberPlaylistsLib** are required for this mod, so please download the latest version from ModAssistant.
+-
+-## Usage instructions
+-To view instructions on how to access all the features of the mod, [click here.](https://github.com/rithik-b/PlaylistManager/blob/master/Guides/GettingStarted.md)
+-
+-## Issues and Support
+-If you encounter any issues with this mod, DM me on Discord PixelBoom#0001 or file an Issue on GitHub and I'll fix it as soon as I can For support with the mod, DM me or ask a question on the #pc-help channel on the BSMG discord
+-
+-## Contribution
+-If you're a developer and would like to contribute to this mod, your contributions are welcome! Just submit a PR and I will take a look at it.
+-
+-## Special Thanks
+-Huge thanks for both Auros and Zingabopp for their co-operation as well as their contribution to this mod.
+-Auros helped me do a full plugin rewrite with Zenject, allowing for a more optimized mod and Zingabopp created the BeatSaberPlaylistsLib library, which is what I depend on with this mod.
+-
+-![Screenshot](https://github.com/rithik-b/PlaylistManager/blob/master/img/screenshot.png?raw=true)
++# 歌单管理器（PlaylistManager 简体中文汉化）
++
++在 Beat Saber 中加载、创建、编辑、整理歌单，并批量下载歌单中缺失的歌曲。支持文件夹与分类、封面图片、当前难度高亮、歌单同步、下载队列与磁盘空间保护。
++
++- 游戏内显示名：歌单管理器
++- 适配版本：Beat Saber 1.37.4+（1.40.8 实测可用）
++- 原版作者：PixelBoom · 汉化：super-lsp
++- 上游：<https://github.com/rithik-b/PlaylistManager>
++
++## 汉化内容
++
++- 曲库顶部的「官方曲包 / 自定义歌曲 / 歌单 / 文件夹」视图与文件夹操作按钮
++- 歌曲详情页添加/移除歌单按钮、当前难度高亮、歌单下载/删除/同步/详情按钮及提示
++- 歌单详情弹窗、封面对话框、添加歌单弹窗、创建歌单/文件夹键盘弹窗及确认/错误提示
++- 下载队列与进行中的下载弹窗（继续/中止、磁盘空间保护警告）
++- 设置页与贡献者页全部文案、主菜单「刷新歌单」按钮、同步选项（从不/始终/询问）
++- 中文字体兜底（自动挂载系统微软雅黑字体）
++
++## 安装
++
++1. 备份官方 `Plugins\PlaylistManager.dll`
++2. 下载 Release 中的 `PlaylistManager-1.7.3-zh.zip` 解压到 Beat Saber 游戏根目录（覆盖 `Plugins\PlaylistManager.dll`）
++3. 启动游戏进入曲库查看
++
++## 依赖
++
++- BSIPA ^4.3.0、SongCore ^3.14.8、BeatSaberMarkupLanguage ^1.12.0、SiraUtil ^3.0.0、BeatSaberPlaylistsLib ^1.7.0、BeatSaverSharp ^3.4.5
++
++## 发布与文档
++
++- 仓库：<https://github.com/super-lsp/PlaylistManager_CN>
++- Release：<https://github.com/super-lsp/PlaylistManager_CN/releases/tag/v1.7.3-zh>
++- [汉化说明](docs/汉化说明.md) · [安装说明](docs/安装说明.md) · [术语表](docs/术语表.md) · [交付证明](docs/交付证明.md)

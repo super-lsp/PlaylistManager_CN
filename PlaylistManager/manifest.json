@@ -1,12 +1,12 @@
 {
     "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
     "id": "PlaylistManager",
-    "name": "PlaylistManager",
-    "author": "PixelBoom",
+    "name": "歌单管理器",
+    "author": "PixelBoom（汉化：super-lsp）",
     "version": "1.7.3",
     "description": [
         "#![PlaylistManager.Description.md]",
-        "Load, Create, Edit, Organize Playlists and Download their Songs in Beat Saber."
+        "在 Beat Saber 中加载、创建、编辑、整理歌单，并下载歌单中的歌曲。"
     ],
     "gameVersion": "1.37.4",
     "icon": "PlaylistManager.Icons.Logo.png",

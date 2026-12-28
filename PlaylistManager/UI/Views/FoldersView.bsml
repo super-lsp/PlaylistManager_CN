@@ -4,9 +4,9 @@
 			<button text='&lt;' on-click='back-button-click' />
 			<text text='~folder-text' />
 			<horizontal horizontal-fit='PreferredSize' preferred-width='33'>
-				<button id='rename-button' text='Rename' hover-hint='Rename the current folder' on-click='rename-folder' />
-				<button id='delete-button' text='🗑' hover-hint='Delete the current folder' on-click='delete-folder'/>
-				<button text='+' hover-hint='Create a new folder' on-click='create-folder' />
+				<button id='rename-button' text='重命名' hover-hint='重命名当前文件夹' on-click='rename-folder' />
+				<button id='delete-button' text='🗑' hover-hint='删除当前文件夹' on-click='delete-folder'/>
+				<button text='+' hover-hint='创建新文件夹' on-click='create-folder' />
 			</horizontal>
 		</horizontal>
 		<horizontal horizontal-fit='PreferredSize' preferred-width='72' preferred-height='15' align-to-center='true'>

@@ -95,8 +95,8 @@ namespace PlaylistManager.UI
         private void OnDelete()
         {
             var numberOfSongs = selectedPlaylist.PlaylistLevelPack.AllBeatmapLevels().Count;
-            var checkboxText = numberOfSongs > 0 ? $"Also delete all {numberOfSongs} songs from the game." : "";
-            popupModalsController.ShowYesNoModal(rootTransform, $"Are you sure you would like to delete the playlist \"{selectedPlaylist.Title}\"?", DeleteButtonPressed, checkboxText: checkboxText);
+            var checkboxText = numberOfSongs > 0 ? $"同时从游戏中删除全部 {numberOfSongs} 首歌曲。" : "";
+            popupModalsController.ShowYesNoModal(rootTransform, $"确定要删除歌单“{selectedPlaylist.Title}”吗？", DeleteButtonPressed, checkboxText: checkboxText);
         }
 
         private void DeleteButtonPressed()
@@ -111,18 +111,18 @@ namespace PlaylistManager.UI
             }
             catch (Exception e)
             {
-                popupModalsController.ShowOkModal(rootTransform, "Error: Playlist cannot be deleted.", null);
+                popupModalsController.ShowOkModal(rootTransform, "错误：无法删除歌单。", null);
                 Plugin.Log.Critical(string.Format("An exception was thrown while deleting a playlist.\nException message:{0}", e));
             }
         }
 
         private async void DeleteSongs()
         {
-            popupModalsController.ShowLoadingModal(rootTransform, "Deleting Playlist & Songs");
+            popupModalsController.ShowLoadingModal(rootTransform, "正在删除歌单与歌曲");
 
             var levelPaths = selectedPlaylist.BeatmapLevels
                 .Where(l => !l.hasPrecalculatedData)
-                .Select(l => SongCore.Collections.GetLoadedSaveData(l.levelID)?.customLevelFolderInfo.folderPath)
+                .Select(l => SongCore.Loader.CustomLevelLoader._loadedBeatmapSaveData.TryGetValue(l.levelID, out var loadedSaveData) ? loadedSaveData.customLevelFolderInfo.folderPath : null)
                 .Where(p => p != null)
                 .ToList();
             await loader.DeleteSongsAsync(levelPaths);
@@ -149,7 +149,7 @@ namespace PlaylistManager.UI
         {
             DownloadQueueEntry = new DownloadQueueEntry(selectedPlaylist, parentManager);
             playlistDownloader.QueuePlaylist(DownloadQueueEntry);
-            popupModalsController.ShowOkModal(rootTransform, $"{selectedPlaylist.Title} has been added to the download queue!", null);
+            popupModalsController.ShowOkModal(rootTransform, $"{selectedPlaylist.Title} 已加入下载队列！", null);
         }
 
         private void OnQueueUpdated()
@@ -194,15 +194,15 @@ namespace PlaylistManager.UI
             {
                 if (DownloadQueueEntry != null)
                 {
-                    return "Playlist is downloading";
+                    return "歌单正在下载";
                 }
 
                 if (MissingSongs != null && MissingSongs.Count > 0)
                 {
-                    return $"Download {MissingSongs.Count} missing songs.";
+                    return $"下载 {MissingSongs.Count} 首缺失歌曲。";
                 }
 
-                return "All songs already downloaded";
+                return "所有歌曲均已下载";
             }
         }
 
@@ -213,10 +213,10 @@ namespace PlaylistManager.UI
             {
                 if (DownloadQueueEntry != null)
                 {
-                    return "Can't delete playlist when it is downloading";
+                    return "正在下载时无法删除歌单";
                 }
 
-                return "Delete Playlist";
+                return "删除歌单";
             }
         }
 
@@ -236,14 +236,14 @@ namespace PlaylistManager.UI
         {
             if (!selectedPlaylist.TryGetCustomData("syncURL", out var outSyncURL))
             {
-                popupModalsController.ShowOkModal(rootTransform, "Error: The selected playlist cannot be synced", null);
+                popupModalsController.ShowOkModal(rootTransform, "错误：所选歌单无法同步", null);
                 return;
             }
 
             var syncURL = (string)outSyncURL;
             var tokenSource = new CancellationTokenSource();
 
-            popupModalsController.ShowOkModal(rootTransform, "Syncing Playlist", () => tokenSource.Cancel(), "Cancel");
+            popupModalsController.ShowOkModal(rootTransform, "正在同步歌单", () => tokenSource.Cancel(), "取消");
             Stream playlistStream = null;
 
             try
@@ -258,8 +258,8 @@ namespace PlaylistManager.UI
                 }
                 else
                 {
-                    popupModalsController.OkText = "Error: The selected playlist cannot be synced";
-                    popupModalsController.OkButtonText = "Ok";
+                    popupModalsController.OkText = "错误：所选歌单无法同步";
+                    popupModalsController.OkButtonText = "确定";
                     return;
                 }
             }
@@ -267,8 +267,8 @@ namespace PlaylistManager.UI
             {
                 if (!(e is TaskCanceledException))
                 {
-                    popupModalsController.OkText = "Error: The selected playlist cannot be synced";
-                    popupModalsController.OkButtonText = "Ok";
+                    popupModalsController.OkText = "错误：所选歌单无法同步";
+                    popupModalsController.OkButtonText = "确定";
                 }
                 return;
             }
@@ -288,7 +288,7 @@ namespace PlaylistManager.UI
                         DownloadRejected();
                         break;
                     case PluginConfig.SyncOptions.Ask:
-                        popupModalsController.ShowYesNoModal(rootTransform, "Would you like to download the songs after syncing?", DownloadAccepted, noButtonPressedCallback: DownloadRejected);
+                        popupModalsController.ShowYesNoModal(rootTransform, "同步后是否下载歌曲？", DownloadAccepted, noButtonPressedCallback: DownloadRejected);
                         break;
                 }
             }
@@ -298,10 +298,10 @@ namespace PlaylistManager.UI
         {
             DownloadQueueEntry = new DownloadQueueEntry(selectedPlaylist, parentManager);
             playlistDownloader.QueuePlaylist(DownloadQueueEntry);
-            popupModalsController.ShowOkModal(rootTransform, "Playlist Synced and added to Download Queue!", null);
+            popupModalsController.ShowOkModal(rootTransform, "歌单已同步并加入下载队列！", null);
         }
 
-        private void DownloadRejected() => popupModalsController.ShowOkModal(rootTransform, "Playlist Synced!", null);
+        private void DownloadRejected() => popupModalsController.ShowOkModal(rootTransform, "歌单已同步！", null);
 
         #endregion
 

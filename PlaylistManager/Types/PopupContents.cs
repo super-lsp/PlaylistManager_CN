@@ -24,7 +24,7 @@ namespace PlaylistManager.Types
         public readonly string noButtonText;
         public readonly string checkboxText;
 
-        public YesNoPopupContents(string message, Action yesButtonPressedCallback, string yesButtonText = "Yes", string noButtonText = "No",
+        public YesNoPopupContents(string message, Action yesButtonPressedCallback, string yesButtonText = "是", string noButtonText = "否",
             Action noButtonPressedCallback = null, bool animateParentCanvas = true, string checkboxText = "") : base(message, animateParentCanvas)
         {
             this.yesButtonPressedCallback = yesButtonPressedCallback;
@@ -40,7 +40,7 @@ namespace PlaylistManager.Types
         public readonly Action buttonPressedCallback;
         public readonly string okButtonText;
 
-        public OkPopupContents(string message, Action buttonPressedCallback, string okButtonText = "Ok", bool animateParentCanvas = true)
+        public OkPopupContents(string message, Action buttonPressedCallback, string okButtonText = "确定", bool animateParentCanvas = true)
             : base(message, animateParentCanvas)
         {
             this.buttonPressedCallback = buttonPressedCallback;

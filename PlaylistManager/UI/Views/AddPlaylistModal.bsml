@@ -12,8 +12,8 @@
 				<list id='dropdown-options' pref-width='15' pref-height='18' select-cell='select-option' list-style='Simple' />
 			</horizontal>
 		</modal>
-		<button id ='create-playlist-button' text='+' hover-hint='Create a new playlist/folder' click-event='open-dropdown' anchor-pos-x ='5' anchor-pos-y='-70' />
+		<button id ='create-playlist-button' text='+' hover-hint='创建新歌单/文件夹' click-event='open-dropdown' anchor-pos-x ='5' anchor-pos-y='-70' />
 		<button text='x' click-event='close-modal' anchor-pos-x ='60' anchor-pos-y='-5' />
-		<checkbox-setting id='highlight-checkbox' text='Highlight Selected Difficulty' value='highlight-difficulty' bind-value='true' apply-on-change='true' anchor-pos-x='0' anchor-pos-y='-67.5' />
+		<checkbox-setting id='highlight-checkbox' text='高亮所选难度' value='highlight-difficulty' bind-value='true' apply-on-change='true' anchor-pos-x='0' anchor-pos-y='-67.5' />
 	</modal>
 </bg>

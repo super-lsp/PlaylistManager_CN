@@ -150,16 +150,16 @@ namespace PlaylistManager.UI
 
             if (currentParentManager == null)
             {
-                var customCellInfo = new CustomListTableData.CustomCellInfo("","Level Packs", levelPacksSprite);
+                var customCellInfo = new CustomListTableData.CustomCellInfo("","官方曲包", levelPacksSprite);
                 tableCells.Add(customCellInfo);
 
-                customCellInfo = new CustomListTableData.CustomCellInfo("","Custom Songs", customPacksSprite);
+                customCellInfo = new CustomListTableData.CustomCellInfo("","自定义歌曲", customPacksSprite);
                 tableCells.Add(customCellInfo);
 
-                customCellInfo = new CustomListTableData.CustomCellInfo("","Playlists", playlistsSprite);
+                customCellInfo = new CustomListTableData.CustomCellInfo("","歌单", playlistsSprite);
                 tableCells.Add(customCellInfo);
 
-                customCellInfo = new CustomListTableData.CustomCellInfo("","Folders", foldersSprite);
+                customCellInfo = new CustomListTableData.CustomCellInfo("","文件夹", foldersSprite);
                 tableCells.Add(customCellInfo);
 
                 backTransform.gameObject.SetActive(false);
@@ -310,7 +310,7 @@ namespace PlaylistManager.UI
 
                 if (currentManagers.Contains(childManager))
                 {
-                    popupModalsController.ShowOkModal(levelSelectionNavigationController.transform, "\"" + folderName + "\" already exists! Please use a different name.", null);
+                    popupModalsController.ShowOkModal(levelSelectionNavigationController.transform, "“" + folderName + "”已存在！请换一个名称。", null);
                 }
                 else
                 {
@@ -358,7 +358,7 @@ namespace PlaylistManager.UI
         [UIAction("delete-folder")]
         private void DeleteButtonClicked()
         {
-            popupModalsController.ShowYesNoModal(levelSelectionNavigationController.transform, string.Format("Are you sure you want to delete {0} along with all playlists and subfolders?", Path.GetFileName(CurrentParentManager.PlaylistPath)), DeleteConfirm);
+            popupModalsController.ShowYesNoModal(levelSelectionNavigationController.transform, string.Format("确定要删除 {0} 以及其中的所有歌单和子文件夹吗？", Path.GetFileName(CurrentParentManager.PlaylistPath)), DeleteConfirm);
         }
 
         private void DeleteConfirm()

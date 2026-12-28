@@ -120,10 +120,10 @@ namespace PlaylistManager.UI
             IsLoading = true;
 
             // Add clear image
-            customListTableData.Data.Add(new CustomCellInfo("Clear Icon", "Clear", await PlaylistLibUtils.GeneratePlaylistIcon(playlist)));
+            customListTableData.Data.Add(new CustomCellInfo("清除图标", "清除", await PlaylistLibUtils.GeneratePlaylistIcon(playlist)));
 
             // Add default image
-            customListTableData.Data.Add(new CustomCellInfo("PlaylistManager Icon", "Default", playlistManagerIcon));
+            customListTableData.Data.Add(new CustomCellInfo("歌单管理器图标", "默认", playlistManagerIcon));
 
             LoadImages();
             foreach (var coverImage in coverImages)
@@ -168,7 +168,7 @@ namespace PlaylistManager.UI
         {
             customListTableData.TableView.ClearSelection();
             selectedIndex = index;
-            popupModalsController.ShowYesNoModal(modalTransform, "Are you sure you want to change the image of the playlist? This cannot be reverted.", ChangeImage, animateParentCanvas: false);
+            popupModalsController.ShowYesNoModal(modalTransform, "确定要更换歌单封面吗？此操作无法撤销。", ChangeImage, animateParentCanvas: false);
         }
 
         private void ChangeImage()
@@ -203,7 +203,7 @@ namespace PlaylistManager.UI
                 }
                 catch (Exception e)
                 {
-                    popupModalsController.ShowOkModal(modalTransform, "There was an error loading this image. Check logs for more details.", null, animateParentCanvas: false);
+                    popupModalsController.ShowOkModal(modalTransform, "加载图片出错，请查看日志了解详情。", null, animateParentCanvas: false);
                     Plugin.Log.Critical("Could not load " + selectedImagePath + "\nException message: " + e.Message);
                 }
             }

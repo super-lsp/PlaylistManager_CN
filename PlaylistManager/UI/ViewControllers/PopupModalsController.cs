@@ -27,14 +27,14 @@ namespace PlaylistManager.UI
 
         private string _yesNoText = "";
         private string _checkboxText = "";
-        private string _yesButtonText = "Yes";
-        private string _noButtonText = "No";
+        private string _yesButtonText = "是";
+        private string _noButtonText = "否";
 
         private bool _checkboxValue = false;
         private bool _checkboxActive = false;
 
         private string _okText = "";
-        private string _okButtonText = "Ok";
+        private string _okButtonText = "确定";
 
         private string _loadingText = "";
 
@@ -117,7 +117,7 @@ namespace PlaylistManager.UI
                 popupContents.noButtonText, popupContents.noButtonPressedCallback, popupContents.animateParentCanvas, popupContents.checkboxText);
         }
 
-        internal void ShowYesNoModal(Transform parent, string text, Action yesButtonPressedCallback, string yesButtonText = "Yes", string noButtonText = "No", Action noButtonPressedCallback = null, bool animateParentCanvas = true, string checkboxText = "")
+        internal void ShowYesNoModal(Transform parent, string text, Action yesButtonPressedCallback, string yesButtonText = "是", string noButtonText = "否", Action noButtonPressedCallback = null, bool animateParentCanvas = true, string checkboxText = "")
         {
             Parse();
             yesNoModalTransform.localPosition = yesNoModalPosition;
@@ -241,7 +241,7 @@ namespace PlaylistManager.UI
             ShowOkModal(popupContents.parent, popupContents.message, popupContents.buttonPressedCallback, popupContents.okButtonText, popupContents.animateParentCanvas);
         }
 
-        internal void ShowOkModal(Transform parent, string text, Action buttonPressedCallback, string okButtonText = "Ok", bool animateParentCanvas = true)
+        internal void ShowOkModal(Transform parent, string text, Action buttonPressedCallback, string okButtonText = "确定", bool animateParentCanvas = true)
         {
             Parse();
             okModalTransform.localPosition = okModalPosition;

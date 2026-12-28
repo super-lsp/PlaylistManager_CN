@@ -156,13 +156,13 @@ namespace PlaylistManager.UI
             }
 
             var playlist = PlaylistLibUtils.CreatePlaylistWithConfig(playlistName, parentManager ?? BeatSaberPlaylistsLib.PlaylistManager.DefaultManager);
-            popupModalsController.ShowYesNoModal(rootTransform, $"Successfully created {playlist.Title}", () =>
+            popupModalsController.ShowYesNoModal(rootTransform, $"已成功创建歌单：{playlist.Title}", () =>
             {
                 // In case the category isn't already playlists which it shouldn't be
                 levelCategorySegmentedControl.SelectCellWithNumber(1);
                 selectLevelCategoryViewController.LevelFilterCategoryIconSegmentedControlDidSelectCell(levelCategorySegmentedControl, 1);
                 levelFilteringNavigationController.SelectAnnotatedBeatmapLevelCollection(playlist.PlaylistLevelPack);
-            }, "Go to playlist", "Dismiss");
+            }, "前往歌单", "关闭");
         }
 
         #endregion

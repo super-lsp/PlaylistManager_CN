@@ -200,7 +200,7 @@ namespace PlaylistManager.UI
             }
             else if (PlaylistReadOnly != playlistReadOnly)
             {
-                popupModalsController.ShowYesNoModal(modalTransform, "To turn off read only, this playlist will be cloned and writing will be enabled on the clone. Proceed?", ClonePlaylist, noButtonPressedCallback: UpdateReadOnly, animateParentCanvas: false);
+                popupModalsController.ShowYesNoModal(modalTransform, "关闭只读会将此歌单复制一份，并在副本上启用写入。是否继续？", ClonePlaylist, noButtonPressedCallback: UpdateReadOnly, animateParentCanvas: false);
             }
         }
 
@@ -213,12 +213,12 @@ namespace PlaylistManager.UI
                 clonedPlaylist.ReadOnly = false;
                 selectedPlaylist.RaisePlaylistChanged();
                 parentManager.StorePlaylist(clonedPlaylist);
-                PlaylistLibUtils.playlistManager.RequestRefresh("PlaylistManager (plugin)");
-                popupModalsController.ShowOkModal(modalTransform, "Playlist Cloned!", null, animateParentCanvas: false);
+                PlaylistLibUtils.playlistManager.RequestRefresh("歌单管理器（插件）");
+                popupModalsController.ShowOkModal(modalTransform, "歌单已复制！", null, animateParentCanvas: false);
             }
             else
             {
-                popupModalsController.ShowOkModal(modalTransform, "An error occured while trying to clone the playlist. Please try again later.", null, animateParentCanvas: false);
+                popupModalsController.ShowOkModal(modalTransform, "复制歌单时出错，请稍后重试。", null, animateParentCanvas: false);
             }
             UpdateReadOnly();
         }
@@ -267,7 +267,7 @@ namespace PlaylistManager.UI
             }
             else if (PlaylistAllowDuplicates != playlistAllowDuplicates)
             {
-                popupModalsController.ShowYesNoModal(modalTransform, "Are you sure you want to turn off duplicates for this playlist? This will also delete all duplicate songs from this playlist.", DeleteDuplicates, noButtonPressedCallback: DontDeleteDuplicates, animateParentCanvas: false);
+                popupModalsController.ShowYesNoModal(modalTransform, "确定要关闭此歌单的允许重复吗？此操作会同时删除歌单中的所有重复歌曲。", DeleteDuplicates, noButtonPressedCallback: DontDeleteDuplicates, animateParentCanvas: false);
             }
         }
 
@@ -329,7 +329,7 @@ namespace PlaylistManager.UI
             }
             catch (Exception e)
             {
-                popupModalsController.ShowOkModal(modalTransform, "There was an error loading this image. Check logs for more details.", null, animateParentCanvas: false);
+                popupModalsController.ShowOkModal(modalTransform, "加载图片出错，请查看日志了解详情。", null, animateParentCanvas: false);
                 Plugin.Log.Critical(e.Message);
             }
         }
@@ -341,7 +341,7 @@ namespace PlaylistManager.UI
         }
 
         [UIValue("cover-hint")]
-        private string CoverHint => PlaylistReadOnly ? "Cover Image" : "Set Cover";
+        private string CoverHint => PlaylistReadOnly ? "封面图片" : "设置封面";
 
         #endregion
 
